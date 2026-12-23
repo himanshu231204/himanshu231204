@@ -73,11 +73,14 @@ def last_commit(token):
             continue
         repo = ev["repo"]["name"]
         sha = ev["payload"].get("head")
-        if not sha:
+        # skip the profile repo itself, or the card would show its own refresh
+        if not sha or repo == f"{USER}/{USER}":
             continue
         commit = get_json(f"https://api.github.com/repos/{repo}/commits/{sha}",
                           token)
         message = commit["commit"]["message"].splitlines()[0]
+        if message.startswith("Merge "):
+            continue
         return repo, sha[:7], message, ev["created_at"]
     return None
 
