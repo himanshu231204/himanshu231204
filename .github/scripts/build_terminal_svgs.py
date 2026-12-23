@@ -209,10 +209,10 @@ def build_hero():
 
 
 # ---------------------------------------------------------------- tricks ---
-# Sixteen short tricks, one after another, 2.5s each in a 40s loop.
-TRICKS = ["wave", "blink", "jump", "heart eyes", "spin", "sparkles", "dance",
-          "wink", "nap", "love", "coffee", "squish", "star eyes", "thinking",
-          "coding", "confetti"]
+# Twenty short tricks, one after another, 2.5s each in a 50s loop.
+TRICKS = ["wave", "walk", "blink", "jump", "heart eyes", "spin", "sparkles",
+          "dance", "wink", "moonwalk", "nap", "love", "coffee", "coding",
+          "squish", "music", "star eyes", "thinking", "rocket", "confetti"]
 TRICK_S = 2.5
 LOOP_S = TRICK_S * len(TRICKS)
 PINK = "#f472b6"
@@ -261,11 +261,58 @@ def tricks_markup(sx, sy, sw, sh):
                       (.85, "transform:none")]),
         move("spin", [(.25, "transform:scaleX(-1)"), (.5, "transform:none"),
                       (.75, "transform:scaleX(-1)"), (.95, "transform:none")]),
-        move("dance", [(.12, "transform:rotate(-10deg) translateX(-6px)"),
-                       (.3, "transform:rotate(10deg) translateX(6px)"),
-                       (.48, "transform:rotate(-10deg) translateX(-6px)"),
-                       (.66, "transform:rotate(10deg) translateX(6px)"),
-                       (.85, "transform:none")]),
+        move("dance", [(.08, "transform:translate(-10px,-10px) rotate(-12deg)"),
+                       (.16, "transform:translate(0,0) scale(1.06,.92)"),
+                       (.24, "transform:translate(10px,-10px) rotate(12deg)"),
+                       (.32, "transform:translate(0,0) scale(1.06,.92)"),
+                       (.42, "transform:translateY(-16px) scaleX(-1)"),
+                       (.52, "transform:translate(0,0) scale(1.06,.92)"),
+                       (.6, "transform:translate(-14px,-8px) rotate(-14deg)"),
+                       (.68, "transform:translate(14px,-8px) rotate(14deg)"),
+                       (.76, "transform:translate(-14px,-8px) rotate(-14deg)"),
+                       (.84, "transform:translateY(-18px) rotate(360deg)"),
+                       (.94, "transform:none")]),
+        move("walk", [(.05, "transform:translate(8px,-4px) rotate(4deg)"),
+                      (.12, "transform:translate(18px,0) rotate(-4deg)"),
+                      (.19, "transform:translate(28px,-4px) rotate(4deg)"),
+                      (.26, "transform:translate(38px,0) rotate(-4deg)"),
+                      (.33, "transform:translate(46px,0) scaleX(-1)"),
+                      (.4, "transform:translate(30px,-4px) scaleX(-1) rotate(4deg)"),
+                      (.48, "transform:translate(10px,0) scaleX(-1) rotate(-4deg)"),
+                      (.56, "transform:translate(-10px,-4px) scaleX(-1) rotate(4deg)"),
+                      (.64, "transform:translate(-30px,0) scaleX(-1) rotate(-4deg)"),
+                      (.7, "transform:translate(-44px,0) scaleX(-1)"),
+                      (.74, "transform:translate(-44px,0)"),
+                      (.8, "transform:translate(-30px,-4px) rotate(4deg)"),
+                      (.87, "transform:translate(-16px,0) rotate(-4deg)"),
+                      (.94, "transform:translate(-4px,-3px) rotate(3deg)"),
+                      (.98, "transform:none")]),
+        move("moonwalk", [(.1, "transform:scaleX(-1)"),
+                          (.3, "transform:translateX(30px) scaleX(-1) skewX(-4deg)"),
+                          (.5, "transform:translateX(56px) scaleX(-1) skewX(4deg)"),
+                          (.6, "transform:translateX(56px)"),
+                          (.8, "transform:translateX(20px) skewX(-4deg)"),
+                          (.95, "transform:none")]),
+        move("coding", [(.1, "transform:rotate(4deg)"),
+                        (.2, "transform:rotate(2deg) translateY(2px)"),
+                        (.3, "transform:rotate(4deg)"),
+                        (.4, "transform:rotate(2deg) translateY(2px)"),
+                        (.5, "transform:rotate(4deg)"),
+                        (.62, "transform:translateY(-12px) rotate(-6deg)"),
+                        (.72, "transform:rotate(4deg)"),
+                        (.85, "transform:rotate(2deg) translateY(2px)"),
+                        (.95, "transform:none")]),
+        move("music", [(.1, "transform:rotate(-6deg) translateY(2px)"),
+                       (.22, "transform:rotate(6deg)"),
+                       (.34, "transform:rotate(-6deg) translateY(2px)"),
+                       (.46, "transform:rotate(6deg)"),
+                       (.58, "transform:rotate(-6deg) translateY(2px)"),
+                       (.7, "transform:rotate(6deg)"),
+                       (.82, "transform:rotate(-6deg) translateY(2px)"),
+                       (.94, "transform:none")]),
+        move("rocket", [(.2, "transform:rotate(-8deg)"),
+                        (.6, "transform:rotate(10deg) translateY(-4px)"),
+                        (.9, "transform:none")]),
         move("squish", [(.15, "transform:scale(1.14,.82)"),
                         (.35, "transform:scale(.9,1.12)"),
                         (.55, "transform:scale(1.08,.9)"),
@@ -326,6 +373,11 @@ def tricks_markup(sx, sy, sw, sh):
         ov("nap", "".join(lid(x, y, w, h) for x, y, w, h in eyes)),
         ov("star eyes", "".join(lid(x, y, w, h, False) + star(x, y, 8)
                                 for x, y, w, h in eyes)),
+        ov("music", f'<path d="M20 66 Q65 -4 110 66" fill="none" '
+                    f'stroke="{VIOLET}" stroke-width="6" stroke-linecap="round"/>'
+                    f'<rect x="10" y="56" width="16" height="28" rx="6" '
+                    f'fill="{VIOLET}"/><rect x="104" y="56" width="16" '
+                    f'height="28" rx="6" fill="{VIOLET}"/>'),
         ov("sparkles", f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="12" '
                        f'fill="none" stroke="{AMBER}" stroke-width="2"/>'),
     ]
@@ -375,7 +427,53 @@ def tricks_markup(sx, sy, sw, sh):
         f'<rect class="fall" style="animation-delay:{(k % 5) * .25:.2f}s" '
         f'x="{sx - 30 + k * 17}" y="{sy - 20}" width="6" height="10" rx="1.5" '
         f'fill="{colors[k % 5]}"/>' for k in range(12))
+    def note(x, y, c, double):
+        head = (f'<ellipse cx="{x}" cy="{y}" rx="5" ry="4" fill="{c}" '
+                f'transform="rotate(-20 {x} {y})"/>'
+                f'<rect x="{x + 3.5}" y="{y - 18}" width="2" height="18" '
+                f'fill="{c}"/>')
+        if double:
+            head += (f'<ellipse cx="{x + 12}" cy="{y - 3}" rx="5" ry="4" '
+                     f'fill="{c}" transform="rotate(-20 {x + 12} {y - 3})"/>'
+                     f'<rect x="{x + 15.5}" y="{y - 21}" width="2" height="18" '
+                     f'fill="{c}"/><path d="M{x + 3.5} {y - 18} l14 -3 v4 '
+                     f'l-14 3z" fill="{c}"/>')
+        else:
+            head += (f'<path d="M{x + 5.5} {y - 18} q8 4 4 12" fill="none" '
+                     f'stroke="{c}" stroke-width="2"/>')
+        return head
+
+    notes = "".join(
+        f'<g class="rise" style="animation-delay:{d}s">{note(x, sy + 70, c, dbl)}</g>'
+        for x, d, c, dbl in ((sx - 22, 0, CYAN, False),
+                             (right + 2, .35, VIOLET, True),
+                             (sx - 8, .7, AMBER, False),
+                             (right + 14, 1.0, PINK, True)))
+    lx, ly = sx + sw / 2 - 40, sy + 112
+    code_lines = "".join(
+        f'<rect class="pulse" style="animation-delay:{k * .2:.1f}s" '
+        f'x="{lx + 8}" y="{ly + 8 + k * 8}" width="{w}" height="4" rx="2" '
+        f'fill="{c}"/>'
+        for k, (w, c) in enumerate(((40, EMERALD), (56, CYAN), (30, VIOLET),
+                                    (48, TEXT_2))))
+    laptop = (f'<rect x="{lx}" y="{ly}" width="80" height="44" rx="4" '
+              f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>' + code_lines +
+              f'<rect x="{lx - 10}" y="{ly + 44}" width="100" height="7" '
+              f'rx="3" fill="{BORDER_ACTIVE}"/>')
+    css.append("@keyframes fly{0%{transform:translate(0,0)}"
+               "100%{transform:translate(260px,-190px)}}"
+               ".fly{animation:fly 1.25s ease-in infinite}")
+    rocket_body = (f'<g class="fly"><g transform="translate({sx - 70} {sy + 170}) '
+                   f'rotate(45)"><path d="M0 -18 q8 8 8 22 h-16 q0 -14 8 -22z" '
+                   f'fill="{TEXT}"/><circle cx="0" cy="-2" r="3" fill="{CYAN}"/>'
+                   f'<path d="M-8 4 l-6 8 h6z M8 4 l6 8 h-6z" fill="{PINK}"/>'
+                   f'<path class="blink" d="M-5 6 l5 12 5 -12z" fill="{AMBER}"/>'
+                   f'</g></g>')
     around = [
+        ov("dance", notes),
+        ov("music", notes),
+        ov("coding", laptop),
+        ov("rocket", rocket_body + bubble(right - 10, sy - 8, 66, "ship!", AMBER)),
         ov("wave", bubble(right - 10, sy - 8, 44, "hi!")),
         ov("sparkles", sparkle),
         ov("nap", zzz),
@@ -387,13 +485,13 @@ def tricks_markup(sx, sy, sw, sh):
     ]
     # caption: which trick is playing
     def label_x(t):
-        return sx + sw / 2 - mono_w(f"{1:02d}/16  {t}", 11) / 2
+        return sx + sw / 2 - mono_w(f"01/{len(TRICKS)}  {t}", 11) / 2
 
     labels = "".join(
         f'<text class="tk ov" style="animation-name:c-{k}" '
         f'x="{label_x(t):.1f}" y="{sy + sh + 34}" font-family="{MONO}" '
         f'font-size="11" fill="{MUTED}" xml:space="preserve">'
-        f'<tspan fill="{EMERALD}">{k + 1:02d}/16</tspan>  {esc(t)}</text>'
+        f'<tspan fill="{EMERALD}">{k + 1:02d}/{len(TRICKS)}</tspan>  {esc(t)}</text>'
         for k, t in enumerate(TRICKS))
     css += [_show(k, f"c-{k}") for k in range(len(TRICKS))]
     still_label = (f'<text class="still" x="{sx + sw / 2}" y="{sy + sh + 34}" '
