@@ -1,122 +1,101 @@
-<p align="center">
-  <img src="assets/header.svg" alt="Himanshu Kumar — AI Engineer at Britcore.ai, Founder of OpenAgentHQ. Building agentic systems, LLM infrastructure and developer tools." width="840" />
-</p>
+<a href="https://bityodha.in">
+  <img src="assets/hero.svg" width="100%" alt="Build. Learn. Ship. Repeat. Himanshu Kumar: Applied AI Engineer at Britcore.ai and founder of OpenAgentHQ, building AI agents, retrieval systems and local-first developer tools. BitBot, his robot mascot, waves hello." />
+</a>
 
 <p align="center">
-  <a href="https://himanshu231204.vercel.app"><img src="https://img.shields.io/badge/portfolio-0D1117?style=flat-square&logo=vercel&logoColor=58a6ff&labelColor=0D1117" alt="Portfolio" /></a>
-  <a href="https://linkedin.com/in/himanshu231204"><img src="https://img.shields.io/badge/linkedin-0D1117?style=flat-square&logo=linkedin&logoColor=58a6ff&labelColor=0D1117" alt="LinkedIn" /></a>
-  <a href="https://x.com/himanshu231204"><img src="https://img.shields.io/badge/x-0D1117?style=flat-square&logo=x&logoColor=58a6ff&labelColor=0D1117" alt="X" /></a>
-  <a href="https://himanshu231204.gumroad.com"><img src="https://img.shields.io/badge/gumroad-0D1117?style=flat-square&logo=gumroad&logoColor=ff90e8&labelColor=0D1117" alt="Gumroad store" /></a>
-  <a href="mailto:himanshu231204@gmail.com"><img src="https://img.shields.io/badge/email-0D1117?style=flat-square&logo=gmail&logoColor=58a6ff&labelColor=0D1117" alt="Email" /></a>
-  <img src="https://komarev.com/ghpvc/?username=himanshu231204&label=visitors&color=0d1117&style=flat-square" alt="Profile views" />
-  <img src="https://img.shields.io/github/followers/himanshu231204?label=followers&style=flat-square&color=0D1117&labelColor=0D1117" alt="GitHub followers" />
+  <a href="https://bityodha.in"><img src="https://img.shields.io/badge/bityodha.in-121215?style=flat-square&logo=googlechrome&logoColor=10b981" alt="bityodha.in" /></a>
+  <a href="https://www.linkedin.com/in/himanshu231204/"><img src="https://img.shields.io/badge/linkedin-121215?style=flat-square&logo=linkedin&logoColor=06b6d4" alt="LinkedIn" /></a>
+  <a href="https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/"><img src="https://img.shields.io/badge/builder's_brief-121215?style=flat-square&logo=substack&logoColor=8b5cf6" alt="Builder's Brief newsletter" /></a>
+  <a href="https://x.com/himanshu231204"><img src="https://img.shields.io/badge/x-121215?style=flat-square&logo=x&logoColor=f4f4f5" alt="X" /></a>
+  <a href="https://dev.to/himanshu231204"><img src="https://img.shields.io/badge/dev.to-121215?style=flat-square&logo=devdotto&logoColor=f4f4f5" alt="DEV" /></a>
+  <a href="https://www.youtube.com/channel/UCx9ZIibgks2SXqO1lxINEHA"><img src="https://img.shields.io/badge/youtube-121215?style=flat-square&logo=youtube&logoColor=f59e0b" alt="YouTube" /></a>
+  <a href="https://himanshu231204.gumroad.com"><img src="https://img.shields.io/badge/gumroad-121215?style=flat-square&logo=gumroad&logoColor=f59e0b" alt="Gumroad store" /></a>
+  <a href="https://pypi.org/user/himanshu231204/"><img src="https://img.shields.io/badge/pypi-121215?style=flat-square&logo=pypi&logoColor=06b6d4" alt="PyPI" /></a>
+  <a href="mailto:himanshu231204@gmail.com"><img src="https://img.shields.io/badge/email-121215?style=flat-square&logo=gmail&logoColor=10b981" alt="Email" /></a>
 </p>
 
-<p align="center">
-  <img src="assets/whoami.svg" alt="whoami --verbose. Role: AI Engineer at Britcore.ai. OSS: Founder, OpenAgentHQ. Focus: agentic systems, LLM infrastructure, RAG, devtools. Ships eval frameworks, model runtimes and CLIs published to PyPI. Portfolio: himanshu231204.vercel.app. Store: himanshu231204.gumroad.com, free notes and skills. Email: himanshu231204@gmail.com." width="840" />
+<img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-it: the little emerald robot runs along a terminal, jumps over bugs labelled bug, 429, flaky test and null, collects a passing test above each one, and ends on 'all tests passing, v1.0 shipped'." />
+
+<img src="assets/focus.svg" width="100%" alt="Building now: retrieval systems (RAG pipelines and embeddings), agentic infrastructure (LangGraph and MCP servers), developer tooling (local-first CLIs and proxies)." />
+
+### `// projects`
+
+<p>
+  <a href="https://github.com/OpenAgentHQ/openagent-eval"><img src="assets/card-openagent-eval.svg" width="49%" alt="OpenAgentHQ/openagent-eval: local-first evaluation for RAG systems and AI agents, 18+ metrics, CLI and SDK." /></a>
+  <a href="https://github.com/himanshu231204/bitbot"><img src="assets/card-bitbot.svg" width="49%" alt="himanshu231204/bitbot: open-source, voice-first assistant for Windows built with Gemini Live, Google ADK, Electron and Python." /></a>
+  <a href="https://github.com/OpenAgentHQ/localmem-mcp"><img src="assets/card-localmem-mcp.svg" width="49%" alt="OpenAgentHQ/localmem-mcp: persistent, private memory for AI agents that runs on your machine." /></a>
+  <a href="https://github.com/OpenAgentHQ/modeldock"><img src="assets/card-modeldock.svg" width="49%" alt="OpenAgentHQ/modeldock: the package manager for local LLMs with Ollama, LM Studio and llama.cpp adapters." /></a>
+  <a href="https://github.com/himanshu231204/prompt-migrate"><img src="assets/card-prompt-migrate.svg" width="49%" alt="himanshu231204/prompt-migrate: Alembic-style migrations for LLM prompts and agent configs." /></a>
+  <a href="https://github.com/OpenAgentHQ/repo-heart"><img src="assets/card-repo-heart.svg" width="49%" alt="OpenAgentHQ/repo-heart: AI agents that triage issues, review PRs and repair CI inside GitHub Actions." /></a>
 </p>
 
-<p align="center">
-  <img src="assets/stack.svg" alt="cat stack.txt. Languages: Python, TypeScript, SQL. AI/ML: PyTorch, LangChain, LangGraph, Hugging Face, OpenAI, Anthropic, Ollama. Infra: FastAPI, Docker, Redis, ChromaDB, GitHub Actions. Tooling: Git, Linux, pytest, MCP." width="840" />
+<p>
+  <a href="https://github.com/himanshu231204/run-git"><img src="https://img.shields.io/badge/run--git-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="run-git" /></a>
+  <a href="https://github.com/himanshu231204/mcp-web-search"><img src="https://img.shields.io/badge/mcp--web--search-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="mcp-web-search" /></a>
+  <a href="https://github.com/himanshu231204/ai-commit"><img src="https://img.shields.io/badge/ai--commit-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="ai-commit" /></a>
+  <a href="https://github.com/himanshu231204/jev_model_routers"><img src="https://img.shields.io/badge/jev--model--router-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="JEV model router" /></a>
+  <a href="https://github.com/himanshu231204/ai-news-intelligence"><img src="https://img.shields.io/badge/ai--news--intelligence-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="ai-news-intelligence" /></a>
+  <a href="https://github.com/himanshu231204/agent-skills"><img src="https://img.shields.io/badge/agent--skills-121215?style=flat-square&logo=github&logoColor=a1a1aa" alt="agent-skills" /></a>
+  <a href="https://github.com/himanshu231204?tab=repositories"><img src="https://img.shields.io/badge/all_repos_→-121215?style=flat-square&logo=github&logoColor=10b981" alt="All repositories" /></a>
 </p>
 
-<p align="center">
-  <img src="assets/projects.svg" alt="ls -la ~/projects. openagent-eval: RAG and agent evaluation, 18+ metrics, CLI and SDK. modeldock: local LLM manager with pluggable runtime adapters. run-git: PyPI CLI for git workflows in a single command. mcp-web-search: production MCP server for search and page extraction. ai-comment-copilot: chrome extension with LangGraph multi-agent flows. ai-news-intelligence: agent monitoring high-signal AI research. agent-skills: agent skills including visual-concept-notes and contributor-ready." width="840" />
-</p>
+<img src="assets/stack.svg" width="100%" alt="Stack. Languages: Python, TypeScript, SQL, Bash. LLM and AI: LangChain, LangGraph, Google ADK, PyTorch, Hugging Face. Models: OpenAI, Anthropic, Gemini, Ollama, llama.cpp. Agents: MCP, RAG, ChromaDB, evals, tool calling. Infra: FastAPI, Next.js, Docker, Redis, PostgreSQL, GitHub Actions." />
 
-<p align="center">
-  <a href="https://github.com/OpenAgentHQ/openagent-eval"><img src="https://img.shields.io/badge/openagent--eval-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="openagent-eval" /></a>
-  <a href="https://github.com/OpenAgentHQ/modeldock"><img src="https://img.shields.io/badge/modeldock-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="modeldock" /></a>
-  <a href="https://github.com/himanshu231204/run-git"><img src="https://img.shields.io/badge/run--git-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="run-git" /></a>
-  <a href="https://github.com/himanshu231204/mcp-web-search"><img src="https://img.shields.io/badge/mcp--web--search-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="mcp-web-search" /></a>
-  <a href="https://github.com/himanshu231204/linkedin-ai-comment-copilot"><img src="https://img.shields.io/badge/ai--comment--copilot-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="linkedin-ai-comment-copilot" /></a>
-  <a href="https://github.com/himanshu231204/ai-news-intelligence"><img src="https://img.shields.io/badge/ai--news--intelligence-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="ai-news-intelligence" /></a>
-  <a href="https://github.com/himanshu231204/agent-skills"><img src="https://img.shields.io/badge/agent--skills-0D1117?style=flat-square&logo=github&logoColor=58a6ff&labelColor=0D1117" alt="agent-skills" /></a>
-  <a href="https://github.com/himanshu231204?tab=repositories"><img src="https://img.shields.io/badge/all_repos-0D1117?style=flat-square&logo=github&logoColor=3fb950&labelColor=0D1117" alt="All repositories" /></a>
-</p>
+### `// writing & notes`
 
-<p align="center">
-  <img src="assets/oss.svg" alt="git log --author=himanshu231204 --oneline. langchain-ai/openwiki: connector features, error handling, workflow preservation. OpenAgentHQ/openagent-eval: 13+ merged PRs, review workflows, tests, releases. OpenAgentHQ/modeldock: LM Studio runtime adapter, CI/CD fixes. himanshu231204/avenx-js: compiler documentation." width="840" />
-</p>
-
-<p align="center">
-  <a href="https://github.com/langchain-ai/openwiki"><img src="https://img.shields.io/badge/langchain--ai/openwiki-0D1117?style=flat-square&logo=github&logoColor=ff7b29&labelColor=0D1117" alt="langchain-ai/openwiki" /></a>
-  <a href="https://github.com/OpenAgentHQ/openagent-eval"><img src="https://img.shields.io/badge/OpenAgentHQ/openagent--eval-0D1117?style=flat-square&logo=github&logoColor=ff7b29&labelColor=0D1117" alt="OpenAgentHQ/openagent-eval" /></a>
-  <a href="https://github.com/OpenAgentHQ/modeldock"><img src="https://img.shields.io/badge/OpenAgentHQ/modeldock-0D1117?style=flat-square&logo=github&logoColor=ff7b29&labelColor=0D1117" alt="OpenAgentHQ/modeldock" /></a>
-  <a href="https://github.com/himanshu231204/avenx-js"><img src="https://img.shields.io/badge/avenx--js-0D1117?style=flat-square&logo=github&logoColor=ff7b29&labelColor=0D1117" alt="avenx-js" /></a>
-</p>
-
-<p align="center">
-  <img src="assets/writing.svg" alt="man himanshu — long-form engineering references, written for practitioners. google-adk: 96-page visual notes on production agents with ADK 2.x. system-design-fundamentals: 16 runnable demos plus a RAG API across 6 scaling stages. prompt-engineering-mastery: 7 modules on reasoning, RAG, security, evaluation. PyTorch-Mastery: tensors and autograd through LLM fine-tuning. ml-mastery: algorithms, notebooks and reference guides. dl-mastery: math-first deep learning from derivations to code." width="840" />
-</p>
-
-<p align="center">
-  <a href="https://github.com/himanshu231204/google-adk"><img src="https://img.shields.io/badge/google--adk-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="google-adk" /></a>
-  <a href="https://github.com/himanshu231204/system-design-fundamentals"><img src="https://img.shields.io/badge/system--design--fundamentals-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="system-design-fundamentals" /></a>
-  <a href="https://github.com/himanshu231204/prompt-engineering-mastery"><img src="https://img.shields.io/badge/prompt--engineering--mastery-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="prompt-engineering-mastery" /></a>
-  <a href="https://github.com/himanshu231204/PyTorch-Mastery"><img src="https://img.shields.io/badge/PyTorch--Mastery-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="PyTorch-Mastery" /></a>
-  <a href="https://github.com/himanshu231204/ml-mastery"><img src="https://img.shields.io/badge/ml--mastery-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="ml-mastery" /></a>
-  <a href="https://github.com/himanshu231204/dl-mastery"><img src="https://img.shields.io/badge/dl--mastery-0D1117?style=flat-square&logo=github&logoColor=bc8cff&labelColor=0D1117" alt="dl-mastery" /></a>
-</p>
-
-<p align="center">
-  <img src="https://streak-stats.demolab.com/?user=himanshu231204&theme=tokyonight&hide_border=true&background=000000&ring=39C5CF&fire=FF7B29&currStreakLabel=39C5CF&sideLabels=8B949E&dates=6E7681&stroke=21262D" alt="GitHub streak stats" />
-</p>
-
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=himanshu231204&theme=react-dark&hide_border=true&bg_color=000000&color=39C5CF&line=58A6FF&point=FF7B29&area=true&area_color=0D1117" alt="Contribution activity graph" />
-</p>
-
-<p align="center">
-  <img src="assets/status.svg" alt="echo $STATUS — open to collaboration on agentic systems, LLM infrastructure, and devtools." width="840" />
-</p>
-
-<details>
-<summary>Plain text version</summary>
-
-**Himanshu Kumar** — AI Engineer at Britcore.ai · Founder, [OpenAgentHQ](https://github.com/OpenAgentHQ) · Open Source Contributor.
-Building agentic systems, LLM infrastructure, and developer tools.
-
-- **Focus:** agentic systems · LLM infrastructure · RAG · developer tooling
-- **Stack:** Python, TypeScript, SQL · PyTorch, LangChain, LangGraph, Hugging Face, OpenAI, Anthropic, Ollama · FastAPI, Docker, Redis, ChromaDB, GitHub Actions
-- **Portfolio:** [himanshu231204.vercel.app](https://himanshu231204.vercel.app) · **Store:** [himanshu231204.gumroad.com](https://himanshu231204.gumroad.com) (free notes & skills) · **Email:** [himanshu231204@gmail.com](mailto:himanshu231204@gmail.com)
-
-**Projects**
-
-| Project | Description |
+| | |
 |---|---|
-| [openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | RAG and agent evaluation framework — 18+ metrics, CLI and SDK |
-| [modeldock](https://github.com/OpenAgentHQ/modeldock) | Local LLM model manager with pluggable runtime adapters |
-| [run-git](https://github.com/himanshu231204/run-git) | PyPI-published CLI for common Git workflows |
-| [mcp-web-search](https://github.com/himanshu231204/mcp-web-search) | Production MCP server for web search and page extraction |
-| [linkedin-ai-comment-copilot](https://github.com/himanshu231204/linkedin-ai-comment-copilot) | Chrome extension using LangGraph multi-agent workflows |
-| [ai-news-intelligence](https://github.com/himanshu231204/ai-news-intelligence) | Agent that monitors high-signal AI research |
-| [agent-skills](https://github.com/himanshu231204/agent-skills) | Agent skills, including visual-concept-notes and contributor-ready |
+| [**Builder's Brief**](https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/) | My newsletter on building and shipping AI systems |
+| [**bityodha.in/writing**](https://bityodha.in/writing) | Articles on agents, RAG and developer tooling |
+| [**Google ADK 2.x Notes**](https://himanshu231204.gumroad.com) | 96-page visual notes on production agents with ADK 2.x |
+| [**system-design-fundamentals**](https://github.com/himanshu231204/system-design-fundamentals) | 16 runnable demos plus a RAG API across six scaling stages |
+| [**prompt-engineering-mastery**](https://github.com/himanshu231204/prompt-engineering-mastery) | 7 modules: reasoning, RAG, security, evaluation |
+| [**ml-mastery**](https://github.com/himanshu231204/ml-mastery) · [**dl-mastery**](https://github.com/himanshu231204/dl-mastery) · [**PyTorch-Mastery**](https://github.com/himanshu231204/PyTorch-Mastery) | Math-first ML and deep learning, from derivations to code |
 
-**Open source contributions**
+### `// open source`
 
 | Repository | Contributions |
 |---|---|
 | [langchain-ai/openwiki](https://github.com/langchain-ai/openwiki) | Connector features, error handling, workflow preservation |
-| [OpenAgentHQ/openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | 13+ merged pull requests — review workflows, tests, releases |
+| [OpenAgentHQ/openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | Maintainer: reviews, tests and releases with 30+ contributors |
 | [OpenAgentHQ/modeldock](https://github.com/OpenAgentHQ/modeldock) | LM Studio runtime adapter, CI/CD fixes |
-| [avenx-js](https://github.com/himanshu231204/avenx-js) | Compiler documentation |
 
-**Technical writing**
+### `// activity`
 
-| Repository | Description |
+<p align="center">
+  <img src="https://streak-stats.demolab.com/?user=himanshu231204&hide_border=true&background=121215&ring=10B981&fire=F59E0B&currStreakNum=F4F4F5&sideNums=F4F4F5&currStreakLabel=10B981&sideLabels=A1A1AA&dates=71717A&stroke=27272A" width="100%" alt="GitHub contribution streak" />
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/bityodha-snake.svg" />
+  <img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/github-contribution-grid-snake.svg" width="100%" alt="A snake eating the contribution graph" />
+</picture>
+
+<img src="assets/status.svg" width="100%" alt="echo $STATUS: open to collaborating on agent infrastructure, LLM evals and devtools. New contributors are welcome at OpenAgentHQ." />
+
+<details>
+<summary>Plain text version</summary>
+
+**Himanshu Kumar**, Applied AI Engineer at Britcore.ai · founder of [OpenAgentHQ](https://github.com/OpenAgentHQ) · co-founder of TripG.
+I build AI agents, retrieval systems and local-first developer tools. Site: [bityodha.in](https://bityodha.in).
+
+- **Building now:** retrieval systems (RAG pipelines and embeddings) · agentic infrastructure (LangGraph and MCP servers) · developer tooling (local-first CLIs and proxies)
+- **Stack:** Python, TypeScript, SQL · LangChain, LangGraph, Google ADK, PyTorch, Hugging Face · OpenAI, Anthropic, Gemini, Ollama · MCP, RAG, ChromaDB · FastAPI, Next.js, Docker, Redis, PostgreSQL, GitHub Actions
+
+| Project | What it is |
 |---|---|
-| [google-adk](https://github.com/himanshu231204/google-adk) | 96-page visual notes on production agents with Google ADK 2.x |
-| [system-design-fundamentals](https://github.com/himanshu231204/system-design-fundamentals) | 16 runnable demos plus a RAG API across six scaling stages |
-| [prompt-engineering-mastery](https://github.com/himanshu231204/prompt-engineering-mastery) | 7 modules — reasoning, RAG, security, evaluation |
-| [PyTorch-Mastery](https://github.com/himanshu231204/PyTorch-Mastery) | Tensors and autograd through LLM fine-tuning |
-| [ml-mastery](https://github.com/himanshu231204/ml-mastery) | Algorithms, notebooks, and reference guides |
-| [dl-mastery](https://github.com/himanshu231204/dl-mastery) | Math-first deep learning, derivations to code |
+| [openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | Local-first evaluation for RAG systems and AI agents: 18+ metrics, CLI and SDK |
+| [bitbot](https://github.com/himanshu231204/bitbot) | Open-source, voice-first assistant for Windows (Gemini Live, Google ADK, Electron) |
+| [localmem-mcp](https://github.com/OpenAgentHQ/localmem-mcp) | Private memory for AI agents that runs on your machine |
+| [modeldock](https://github.com/OpenAgentHQ/modeldock) | Package manager for local LLMs |
+| [prompt-migrate](https://github.com/himanshu231204/prompt-migrate) | Versioned, reversible migrations for prompts and agent configs |
+| [repo-heart](https://github.com/OpenAgentHQ/repo-heart) | AI repo maintenance agents that run in GitHub Actions |
 
 </details>
 
 <!--
-  The terminal panels above are generated SVGs, not hand-edited.
-  Edit the content in .github/scripts/build_terminal_svgs.py, then run:
+  Every SVG in assets/ is generated, not hand-edited. The design follows
+  bityodha.in's design system. Edit .github/scripts/build_terminal_svgs.py,
+  then run:
       python3 .github/scripts/build_terminal_svgs.py
 -->

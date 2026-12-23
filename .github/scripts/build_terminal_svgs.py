@@ -1,44 +1,50 @@
 #!/usr/bin/env python3
-"""Generate the black terminal-window panels used by the profile README.
+"""Generate every SVG the profile README shows.
 
-Each panel is a self-contained SVG: black body, macOS-style title bar, and
-monospace text laid out as terminal output. Text is emitted one <text> element
-per line with xml:space="preserve", so column alignment survives whichever
-monospace face the viewer's machine resolves.
+The look follows bityodha.in's "Agentic TUI & Obsidian" design system: a
+#09090b canvas with a 24px dot grid, #121215 surfaces, hairline #27272a
+borders, Inter for prose, JetBrains Mono for terminal text and metadata, and
+emerald / cyan / violet / amber accents.
+
+Everything is a self-contained SVG in assets/ (the BitBot sprite is embedded
+as a data URI), so the page never depends on a third-party image service.
+GitHub shows README images through <img>, which runs CSS and SMIL animation
+but no scripts: BitBot's game plays itself on a fixed loop.
 
 Usage: python3 .github/scripts/build_terminal_svgs.py
 """
 
+import base64
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[2] / "assets"
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "assets"
+SPRITES = Path(__file__).resolve().parent / "sprites"
 
-# ---------------------------------------------------------------- palette ---
-BG = "#000000"
-BAR = "#0d1117"
-BORDER = "#21262d"
-TITLE = "#6e7681"
+# ------------------------------------------------- bityodha.in design tokens --
+CANVAS = "#09090b"
+SURFACE = "#121215"
+ELEVATED = "#18181b"
+TERMINAL = "#0c0c0f"
+TERM_BAR = "#070709"
+BORDER = "#27272a"
+BORDER_ACTIVE = "#3f3f46"
+TEXT = "#f4f4f5"
+TEXT_2 = "#a1a1aa"
+MUTED = "#71717a"
+EMERALD = "#10b981"
+EMERALD_LIGHT = "#6ee7b7"
+CYAN = "#06b6d4"
+VIOLET = "#8b5cf6"
+AMBER = "#f59e0b"
+DOT = "rgba(255,255,255,0.055)"
 
-GREEN = "#3fb950"   # prompt
-CYAN = "#39c5cf"    # user/host, keys
-BLUE = "#58a6ff"    # paths, names
-TEXT = "#c9d1d9"    # normal output
-DIM = "#8b949e"     # secondary output
-ORANGE = "#ff7b29"  # accents
-PURPLE = "#bc8cff"  # languages
+SANS = "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
+MONO = ("'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, "
+        "Consolas, 'DejaVu Sans Mono', monospace")
+MONO_W = 0.6  # monospace advance as a fraction of font size
 
-FS = 13             # font size
-CW = FS * 0.6       # monospace advance width
-LH = 21             # line height
-PAD_X = 22
-BAR_H = 34
-PAD_TOP = 16
-PAD_BOTTOM = 18
 WIDTH = 840
-MAX_CHARS = int((WIDTH - 2 * PAD_X) / CW)
-
-FONT = ("ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, "
-        "'DejaVu Sans Mono', monospace")
 
 ESCAPES = {"&": "&amp;", "<": "&lt;", ">": "&gt;"}
 
@@ -49,268 +55,614 @@ def esc(s):
     return s
 
 
-def seg(text, color=TEXT):
-    """One colored run of text within a line."""
-    return (text, color)
+def mono_w(text, size):
+    return len(text) * size * MONO_W
 
 
-def prompt(cmd):
-    """A `$ command` line."""
-    return [seg("$ ", GREEN), seg(cmd, TEXT)]
+def sprite(name):
+    data = (SPRITES / name).read_bytes()
+    return "data:image/png;base64," + base64.b64encode(data).decode()
 
 
-def render(name, title, lines, center_lines=()):
-    """Write one panel.
+def svg_open(w, h, extra=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" '
+            f'xmlns:xlink="http://www.w3.org/1999/xlink" width="{w}" '
+            f'height="{h}" viewBox="0 0 {w} {h}" font-family="{SANS}"{extra}>')
 
-    `lines` holds one entry per rendered row: a list of segments, None for a
-    blank row, or a ``Raw`` block of literal SVG occupying a fixed height.
-    Indices listed in `center_lines` are centered instead of left-aligned.
-    """
-    for i, line in enumerate(lines):
-        if line is None or isinstance(line, Raw):
-            continue
-        width = sum(len(t) for t, _ in line)
-        if width > MAX_CHARS:
-            raise SystemExit(
-                f"{name}: line {i} is {width} chars, max is {MAX_CHARS}\n"
-                f"  {''.join(t for t, _ in line)}"
-            )
 
-    body = sum(line.height if isinstance(line, Raw) else LH for line in lines)
-    height = BAR_H + PAD_TOP + body + PAD_BOTTOM
-    out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" '
-        f'height="{height}" viewBox="0 0 {WIDTH} {height}" '
-        f'font-family="{FONT}" font-size="{FS}">',
-        "<style>"
-        ".blink{animation:b 1.06s steps(1) infinite}"
-        "@keyframes b{50%{opacity:0}}"
-        "</style>",
-        f'<rect width="{WIDTH}" height="{height}" rx="10" fill="{BG}" '
-        f'stroke="{BORDER}"/>',
-        f'<path d="M0 10a10 10 0 0 1 10-10h{WIDTH - 20}a10 10 0 0 1 10 10'
-        f'v{BAR_H - 10}H0z" fill="{BAR}"/>',
-        f'<line x1="0" y1="{BAR_H}" x2="{WIDTH}" y2="{BAR_H}" '
-        f'stroke="{BORDER}"/>',
-    ]
-    for i, color in enumerate(("#ff5f56", "#ffbd2e", "#27c93f")):
-        out.append(f'<circle cx="{20 + i * 19}" cy="{BAR_H / 2}" r="5.5" '
-                   f'fill="{color}"/>')
-    out.append(f'<text x="{WIDTH / 2}" y="{BAR_H / 2 + 4}" fill="{TITLE}" '
-               f'font-size="11.5" text-anchor="middle">{esc(title)}</text>')
+def dot_grid(pid="dots"):
+    return (f'<pattern id="{pid}" width="24" height="24" '
+            f'patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1" '
+            f'fill="{DOT}"/></pattern>')
 
-    y = BAR_H + PAD_TOP
-    for i, line in enumerate(lines):
-        if isinstance(line, Raw):
-            out.append(f'<g transform="translate(0 {y})">{line.svg}</g>')
-            y += line.height
-            continue
-        if line:
-            width = sum(len(t) for t, _ in line)
-            x = (WIDTH - width * CW) / 2 if i in center_lines else PAD_X
-            spans = "".join(
-                f'<tspan fill="{c}">{esc(t)}</tspan>' for t, c in line
-            )
-            out.append(f'<text x="{x:.1f}" y="{y + FS}" '
-                       f'xml:space="preserve">{spans}</text>')
-        y += LH
-    out.append("</svg>")
 
+def write(name, parts):
     OUT.mkdir(exist_ok=True)
-    (OUT / f"{name}.svg").write_text("\n".join(out) + "\n", encoding="utf-8")
-    print(f"  assets/{name}.svg  ({WIDTH}x{height})")
+    svg = "\n".join(parts) + "\n"
+    (OUT / f"{name}.svg").write_text(svg, encoding="utf-8")
+    print(f"  assets/{name}.svg  {len(svg) / 1024:.1f} KB")
 
 
-# A 5x7 bitmap face for the wordmark. Drawing the name as rects rather than
-# box-drawing characters keeps it identical everywhere — figlet-style ASCII art
-# relies on glyph metrics that differ per font and tears apart at the seams.
-GLYPHS = {
-    "H": ("10001", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "I": ("11111", "00100", "00100", "00100", "00100", "00100", "11111"),
-    "M": ("10001", "11011", "10101", "10001", "10001", "10001", "10001"),
-    "A": ("01110", "10001", "10001", "11111", "10001", "10001", "10001"),
-    "N": ("10001", "11001", "10101", "10011", "10001", "10001", "10001"),
-    "S": ("01111", "10000", "10000", "01110", "00001", "00001", "11110"),
-    "U": ("10001", "10001", "10001", "10001", "10001", "10001", "01110"),
-    "K": ("10001", "10010", "10100", "11000", "10100", "10010", "10001"),
-    "R": ("11110", "10001", "10001", "11110", "10100", "10010", "10001"),
-    " ": ("00000",) * 7,
-}
-
-UNIT = 7        # pixel size of one bitmap cell
-GLYPH_GAP = 1   # cells between letters
+def pill(x, y, label, color, size=10.5, pad=8, h=20, fill_opacity=".1",
+         mono=True, upper=False):
+    """Soft status pill like the site's badges: tinted fill, tinted text."""
+    text = label.upper() if upper else label
+    w = mono_w(text, size) + 2 * pad
+    font = f' font-family="{MONO}"' if mono else ""
+    return w, (
+        f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{h}" rx="6" '
+        f'fill="{color}" fill-opacity="{fill_opacity}" stroke="{color}" '
+        f'stroke-opacity=".4"/>'
+        f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + size * 0.36:.1f}"{font} '
+        f'font-size="{size}" fill="{color}" text-anchor="middle" '
+        f'letter-spacing="{".06em" if upper else "0"}">{esc(text)}</text>'
+    )
 
 
-class Raw:
-    """Literal SVG occupying `height` pixels in a panel's line flow."""
-
-    def __init__(self, svg, height):
-        self.svg = svg
-        self.height = height
-
-
-def wordmark(word, pad=10):
-    cells = (len(word) * (5 + GLYPH_GAP) - GLYPH_GAP)
-    w, h = cells * UNIT, 7 * UNIT
-    x0 = (WIDTH - w) / 2
-    rects = []
-    for i, ch in enumerate(word):
-        gx = x0 + i * (5 + GLYPH_GAP) * UNIT
-        for row, bits in enumerate(GLYPHS[ch]):
-            run = 0
-            for col in range(6):  # one past the end flushes the final run
-                on = col < 5 and bits[col] == "1"
-                if on:
-                    run += 1
-                elif run:
-                    rects.append(
-                        f'<rect x="{gx + (col - run) * UNIT:.0f}" '
-                        f'y="{pad + row * UNIT}" width="{run * UNIT}" '
-                        f'height="{UNIT}" fill="url(#wm)"/>'
-                    )
-                    run = 0
-    grad = (f'<defs><linearGradient id="wm" x1="0" y1="0" x2="1" y2="0">'
-            f'<stop offset="0" stop-color="{CYAN}"/>'
-            f'<stop offset="1" stop-color="{BLUE}"/></linearGradient></defs>')
-    return Raw(grad + "".join(rects), h + pad * 2)
-
-
-def build_header():
-    lines = [
-        [seg("$ ", GREEN), seg("ssh ", TEXT), seg("himanshu@github.com", CYAN)],
-        [seg("Connection established.", DIM)],
-        wordmark("HIMANSHU KUMAR"),
-        [seg("AI Engineer @ Britcore.ai   ·   Founder, OpenAgentHQ   ·   "
-             "Open Source", TEXT)],
-        [seg("Building agentic systems, LLM infrastructure & developer "
-             "tools.", DIM)],
+def tui_window(w, h, title, status=None):
+    """Terminal window: #0c0c0f body, #070709 header bar, hairline border."""
+    out = [
+        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" '
+        f'fill="{TERMINAL}" stroke="{BORDER}"/>',
+        f'<path d="M1 14a13 13 0 0 1 13-13h{w - 28}a13 13 0 0 1 13 13v22H1z" '
+        f'fill="{TERM_BAR}"/>',
+        f'<line x1="1" y1="36.5" x2="{w - 1}" y2="36.5" stroke="{BORDER}"/>',
+        f'<text x="20" y="23" font-family="{MONO}" font-size="12" '
+        f'fill="{TEXT_2}" xml:space="preserve"><tspan fill="{EMERALD}">❯ '
+        f'</tspan>{esc(title)}</text>',
     ]
-    render("header", "himanshu@github: ~", lines, {3, 4})
+    if status:
+        label, color = status
+        pw = mono_w(label, 10.5) + 30
+        x = w - 16 - pw
+        out.append(
+            f'<rect x="{x:.1f}" y="8" width="{pw:.1f}" height="20" rx="10" '
+            f'fill="{color}" fill-opacity=".12" stroke="{color}" '
+            f'stroke-opacity=".4"/>'
+            f'<circle class="pulse" cx="{x + 12:.1f}" cy="18" r="3.5" '
+            f'fill="{color}"/>'
+            f'<text x="{x + 21:.1f}" y="22" font-family="{MONO}" '
+            f'font-size="10.5" fill="{color}">{esc(label)}</text>'
+        )
+    return out
 
 
-def kv(key, value, key_color=CYAN, value_color=TEXT, width=12):
-    return [seg("  " + key.ljust(width), key_color), seg(value, value_color)]
+STYLE = ("<style>"
+         ".blink{animation:b 1.06s steps(1) infinite}"
+         "@keyframes b{50%{opacity:0}}"
+         ".pulse{animation:p 2.4s ease-in-out infinite}"
+         "@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}"
+         ".bob{animation:bob 3.2s ease-in-out infinite}"
+         "@keyframes bob{0%,100%{transform:translateY(0)}"
+         "50%{transform:translateY(-6px)}}"
+         ".glow{animation:g 2.4s ease-in-out infinite}"
+         "@keyframes g{0%,100%{opacity:.35}50%{opacity:.95}}"
+         ".eyes{animation:e 4.6s steps(1) infinite}"
+         "@keyframes e{0%{opacity:0}92%{opacity:1}96%{opacity:0}}"
+         "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+         "</style>")
 
 
-def build_whoami():
-    render("whoami", "whoami — bash", [
-        prompt("whoami --verbose"),
-        None,
-        kv("role", "AI Engineer @ Britcore.ai"),
-        kv("oss", "Founder, OpenAgentHQ"),
-        kv("focus", "agentic systems · LLM infrastructure · RAG · devtools"),
-        kv("ships", "eval frameworks, model runtimes, CLIs published to PyPI"),
-        kv("portfolio", "himanshu231204.vercel.app", value_color=BLUE),
-        kv("store", "himanshu231204.gumroad.com · free notes & skills", value_color=BLUE),
-        kv("email", "himanshu231204@gmail.com", value_color=BLUE),
-    ])
+# ------------------------------------------------------------------- hero ---
+# BitBot sprite: idle-static.png from bityodha.in, cropped to (80, 28, 337, 383)
+# and scaled to 180px tall. Eye boxes below are in that 180px sprite's pixels.
+HERO_SCALE = 180 / 355
+EYES = [(82, 147, 21, 35), (163, 147, 20, 35)]   # x, y, w, h in the crop
+ANTENNA = (144, 19)                               # antenna ball centre
+
+
+def build_hero():
+    w, h = WIDTH, 318
+    left_w = 512
+    out = [
+        svg_open(w, h),
+        STYLE,
+        f'<defs>{dot_grid()}'
+        f'<linearGradient id="tag" x1="0" y1="0" x2="1" y2="0">'
+        f'<stop offset="0" stop-color="{CYAN}"/>'
+        f'<stop offset=".5" stop-color="{EMERALD}"/>'
+        f'<stop offset="1" stop-color="{VIOLET}"/></linearGradient>'
+        f'<radialGradient id="halo"><stop offset="0" stop-color="{EMERALD}" '
+        f'stop-opacity=".28"/><stop offset="1" stop-color="{EMERALD}" '
+        f'stop-opacity="0"/></radialGradient></defs>',
+        f'<rect width="{w}" height="{h}" rx="16" fill="{CANVAS}"/>',
+        f'<rect width="{w}" height="{h}" rx="16" fill="url(#dots)"/>',
+        # identity card
+        f'<rect x="12.5" y="12.5" width="{left_w}" height="{h - 25}" '
+        f'rx="14" fill="{SURFACE}" stroke="{BORDER}"/>',
+    ]
+    chip = "Applied AI Engineer · AI Agents, RAG & LLM Infra · Open Source"
+    cw = mono_w(chip, 10.5) + 22
+    out.append(
+        f'<rect x="36" y="36" width="{cw:.1f}" height="24" rx="6" '
+        f'fill="{TERMINAL}" stroke="{BORDER}"/>'
+        f'<text x="47" y="52" font-family="{MONO}" font-size="10.5" '
+        f'fill="{TEXT_2}">{esc(chip)}</text>'
+    )
+    out += [
+        f'<text x="36" y="110" font-size="34" font-weight="700" '
+        f'letter-spacing="-.02em" fill="{TEXT}">Build. Learn. Ship. Repeat.'
+        f'</text>',
+        f'<text x="36" y="145" font-size="21" font-weight="700" '
+        f'letter-spacing="-.01em" fill="url(#tag)">AI agents, retrieval '
+        f'systems &amp;</text>',
+        f'<text x="36" y="172" font-size="21" font-weight="700" '
+        f'letter-spacing="-.01em" fill="url(#tag)">local-first developer '
+        f'tools.</text>',
+    ]
+    prose = [
+        [("Hey, I'm ", TEXT_2), ("Himanshu Kumar", TEXT),
+         (", AI Engineer at Britcore.ai", TEXT_2)],
+        [("and founder of OpenAgentHQ. I build retrieval systems,", TEXT_2)],
+        [("MCP servers, model routers and terminal-native dev tools.", TEXT_2)],
+    ]
+    y = 206
+    BOLD = ' font-weight="600"'
+    for line in prose:
+        spans = "".join(
+            f'<tspan fill="{c}"{BOLD if c == TEXT else ""}>{esc(t)}</tspan>'
+            for t, c in line)
+        out.append(f'<text x="36" y="{y}" font-size="14">{spans}</text>')
+        y += 22
+    # status line, like the site's mono footer row
+    out.append(
+        f'<text x="36" y="{h - 36}" font-family="{MONO}" font-size="11.5" '
+        f'fill="{MUTED}" xml:space="preserve"><tspan class="pulse" '
+        f'fill="{EMERALD}">●</tspan><tspan fill="{TEXT_2}"> open to '
+        f'collaborate</tspan>   ⌥ @himanshu231204   ↗ bityodha.in</text>'
+    )
+
+    # BitBot panel
+    px, pw = 12 + left_w + 12, w - (12 + left_w + 12) - 12
+    out.append(
+        f'<rect x="{px + .5}" y="12.5" width="{pw}" height="{h - 25}" '
+        f'rx="14" fill="{TERMINAL}" stroke="{BORDER}"/>'
+    )
+    sw, sh = round(257 * HERO_SCALE), 180
+    sx = px + (pw - sw) / 2
+    sy = 70
+    cx = px + pw / 2
+    out.append(f'<ellipse cx="{cx}" cy="{sy + 95}" rx="120" ry="110" '
+               f'fill="url(#halo)"/>')
+    out.append(f'<ellipse cx="{cx}" cy="{sy + sh + 14}" rx="46" ry="6" '
+               f'fill="#000" opacity=".55"/>')
+    eyes = "".join(
+        f'<rect x="{ex * HERO_SCALE - 1:.1f}" y="{ey * HERO_SCALE - 1:.1f}" '
+        f'width="{ew * HERO_SCALE + 2:.1f}" height="{eh * HERO_SCALE + 2:.1f}" '
+        f'rx="3" fill="#0f1914"/>'
+        f'<rect x="{ex * HERO_SCALE:.1f}" '
+        f'y="{(ey + eh / 2) * HERO_SCALE - 1:.1f}" '
+        f'width="{ew * HERO_SCALE:.1f}" height="2.2" rx="1.1" '
+        f'fill="{EMERALD_LIGHT}"/>'
+        for ex, ey, ew, eh in EYES)
+    ax, ay = ANTENNA[0] * HERO_SCALE, ANTENNA[1] * HERO_SCALE
+    out.append(
+        f'<g transform="translate({sx:.1f} {sy})"><g class="bob">'
+        f'<image width="{sw}" height="{sh}" href="{sprite("bitbot-180.png")}"/>'
+        f'<circle class="glow" cx="{ax:.1f}" cy="{ay:.1f}" r="11" '
+        f'fill="{EMERALD_LIGHT}" opacity=".35" filter="blur(4px)"/>'
+        f'<g class="eyes" opacity="0">{eyes}</g></g></g>'
+    )
+    # speech bubble
+    bubble = "hi! I'm BitBot."
+    bw = mono_w(bubble, 12) + 24
+    bx, by = px + 16, 30
+    out.append(
+        f'<rect x="{bx}" y="{by}" width="{bw:.1f}" height="28" rx="8" '
+        f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>'
+        f'<path d="M{bx + 26} {by + 27.5}l6 8 6-8" fill="{ELEVATED}" '
+        f'stroke="{BORDER_ACTIVE}"/>'
+        f'<rect x="{bx + 25}" y="{by + 25}" width="14" height="3" '
+        f'fill="{ELEVATED}"/>'
+        f'<text x="{bx + 12}" y="{by + 18.5}" font-family="{MONO}" '
+        f'font-size="12" fill="{TEXT}">{esc(bubble)}</text>'
+    )
+    out.append(
+        f'<text x="{cx}" y="{h - 36}" font-family="{MONO}" font-size="11" '
+        f'fill="{MUTED}" text-anchor="middle">scroll down, I\'m shipping a '
+        f'release ↓</text>'
+    )
+    out.append("</svg>")
+    write("hero", out)
+
+
+# ------------------------------------------------------------------ focus ---
+FOCUS = [  # same verified copy as the "Building now" strip on bityodha.in
+    ("Retrieval systems", "RAG pipelines & embeddings", EMERALD),
+    ("Agentic infrastructure", "LangGraph & MCP servers", CYAN),
+    ("Developer tooling", "Local-first CLIs & proxies", VIOLET),
+]
+
+
+def build_focus():
+    w, h, gap = WIDTH, 58, 12
+    tw = (w - 2 * gap) / 3
+    out = [svg_open(w, h)]
+    for i, (title, detail, color) in enumerate(FOCUS):
+        x = i * (tw + gap)
+        out.append(
+            f'<rect x="{x + .5:.1f}" y=".5" width="{tw - 1:.1f}" '
+            f'height="{h - 1}" rx="10" fill="{SURFACE}" stroke="{BORDER}"/>'
+            f'<circle cx="{x + 20:.1f}" cy="{h / 2}" r="4" fill="{color}"/>'
+            f'<text x="{x + 34:.1f}" y="25" font-family="{MONO}" '
+            f'font-size="12" font-weight="600" fill="{TEXT}">{esc(title)}'
+            f'</text>'
+            f'<text x="{x + 34:.1f}" y="42" font-family="{MONO}" '
+            f'font-size="11" fill="{TEXT_2}">{esc(detail)}</text>'
+        )
+    out.append("</svg>")
+    write("focus", out)
+
+
+# ------------------------------------------------------------------- game ---
+# "ship it": BitBot runs a release, jumps the bugs, collects passing tests and
+# ships. One loop is LOOP seconds; every animation shares that duration, so
+# the jumps stay in step with the obstacles forever.
+LOOP = 12.0
+GROUND = 244
+BOT_X = 104                  # left edge of the 69x96 sprite
+BOT_W, BOT_H = 69, 96
+BOT_CX = BOT_X + BOT_W / 2
+SPAWN_X, EXIT_X = 900, -90
+TRAVEL = 4.0                 # seconds to cross the field
+SPEED = (SPAWN_X - EXIT_X) / TRAVEL
+JUMP = 74                    # jump height in px
+AIR = 0.76                   # seconds in the air
+
+OBSTACLES = [  # spawn time, label, colour
+    (0.4, "bug", AMBER),
+    (2.2, "429", VIOLET),
+    (4.1, "flaky test", AMBER),
+    (5.8, "null", CYAN),
+]
+
+
+def arrival(spawn):
+    """Seconds into the loop when an obstacle's centre reaches BitBot."""
+    return spawn + (SPAWN_X - BOT_CX) / SPEED
+
+
+def kt(t):
+    return f"{max(0.0, min(1.0, t / LOOP)):.4f}"
+
+
+def bug_sprite(color):
+    """A little bug: body, head, six legs, two feelers. Centred on (0, 0)."""
+    legs = "".join(
+        f'<path d="M{s * 9} {y0} l{s * 7} {dy}"/>'
+        for s in (-1, 1) for y0, dy in ((-5, -5), (2, 0), (9, 5))
+    )
+    return (
+        f'<g stroke="{color}" stroke-width="2" stroke-linecap="round" '
+        f'fill="none">{legs}<path d="M-4 -12 l-5 -7 M4 -12 l5 -7"/></g>'
+        f'<ellipse cx="0" cy="2" rx="11" ry="13" fill="{color}" '
+        f'fill-opacity=".22" stroke="{color}" stroke-width="2"/>'
+        f'<line x1="0" y1="-10" x2="0" y2="14" stroke="{color}" '
+        f'stroke-width="1.5" opacity=".7"/>'
+        f'<circle cx="0" cy="-12" r="5" fill="{color}"/>'
+    )
+
+
+def build_game():
+    w, h = WIDTH, 286
+    out = [
+        svg_open(w, h),
+        STYLE,
+        f'<defs>{dot_grid()}<clipPath id="field"><rect x="1" y="37" '
+        f'width="{w - 2}" height="{h - 38}" rx="13"/></clipPath>'
+        f'<radialGradient id="halo"><stop offset="0" stop-color="{EMERALD}" '
+        f'stop-opacity=".22"/><stop offset="1" stop-color="{EMERALD}" '
+        f'stop-opacity="0"/></radialGradient></defs>',
+        *tui_window(w, h, "bitbot --play ship-it", ("live", EMERALD)),
+        f'<g clip-path="url(#field)"><rect y="37" width="{w}" '
+        f'height="{h - 37}" fill="url(#dots)"/>',
+    ]
+
+    # ground and scrolling lane markers
+    out.append(f'<line x1="0" y1="{GROUND + .5}" x2="{w}" '
+               f'y2="{GROUND + .5}" stroke="{BORDER_ACTIVE}"/>')
+    dash_period = 48
+    marks = "".join(
+        f'<rect x="{x}" y="{GROUND + 12}" width="20" height="2" rx="1" '
+        f'fill="{BORDER}"/>' for x in range(0, w + dash_period, dash_period))
+    out.append(
+        f'<g>{marks}<animateTransform attributeName="transform" '
+        f'type="translate" from="0 0" to="-{dash_period} 0" '
+        f'dur="{dash_period / SPEED:.3f}s" repeatCount="indefinite"/></g>')
+
+    # HUD
+    out.append(f'<text x="22" y="64" font-family="{MONO}" font-size="11" '
+               f'fill="{MUTED}">release <tspan fill="{TEXT}">v1.0</tspan>'
+               f'  ·  dodge bugs, collect passing tests</text>')
+    arrivals = [arrival(s) for s, _, _ in OBSTACLES]
+    n = len(OBSTACLES)
+    for i in range(n + 1):
+        start = 0 if i == 0 else arrivals[i - 1]
+        end = arrivals[i] if i < n else LOOP
+        done = i == n
+        label = f"tests {i}/{n}"
+        color = EMERALD if done else TEXT
+        vals, times = ("1;0", f"0;{kt(end)}") if i == 0 else (
+            ("0;1", f"0;{kt(start)}") if done else
+            ("0;1;0", f"0;{kt(start)};{kt(end)}"))
+        hud_x = w - 22 - mono_w("passing " + label, 11)
+        out.append(
+            f'<text x="{hud_x:.1f}" y="64" font-family="{MONO}" font-size="11" '
+            f'fill="{color}" opacity="{1 if i == 0 else 0}" '
+            f'xml:space="preserve"><tspan fill="{MUTED}">passing </tspan>{label}'
+            f'<animate attributeName="opacity" values="{vals}" '
+            f'keyTimes="{times}" calcMode="discrete" dur="{LOOP}s" '
+            f'repeatCount="indefinite"/></text>')
+
+    # obstacles, each carrying a passing-test token above it
+    for (spawn, label, color), arr in zip(OBSTACLES, arrivals):
+        exit_t = spawn + TRAVEL
+        lw = mono_w(label, 10.5) + 14
+        token_y = GROUND - 24 - JUMP + 8
+        out.append(
+            f'<g transform="translate({SPAWN_X} 0)">'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="{SPAWN_X} 0;{SPAWN_X} 0;{EXIT_X} 0;{EXIT_X} 0" '
+            f'keyTimes="0;{kt(spawn)};{kt(exit_t)};1" dur="{LOOP}s" '
+            f'repeatCount="indefinite"/>'
+            f'<g transform="translate(0 {GROUND - 15})">{bug_sprite(color)}'
+            f'</g>'
+            f'<rect x="{-lw / 2:.1f}" y="{GROUND - 58}" width="{lw:.1f}" '
+            f'height="17" rx="4" fill="{color}" fill-opacity=".1" '
+            f'stroke="{color}" stroke-opacity=".45"/>'
+            f'<text y="{GROUND - 46}" font-family="{MONO}" font-size="10.5" '
+            f'fill="{color}" text-anchor="middle">{esc(label)}</text>'
+            f'<g opacity="1"><animate attributeName="opacity" values="1;0;1" '
+            f'keyTimes="0;{kt(arr - 0.05)};{kt(exit_t)}" calcMode="discrete" '
+            f'dur="{LOOP}s" repeatCount="indefinite"/>'
+            f'<circle cy="{token_y}" r="10" fill="{EMERALD}" '
+            f'fill-opacity=".15" stroke="{EMERALD}" stroke-width="1.5"/>'
+            f'<path d="M-4.5 {token_y} l3 3.2 6-6.4" stroke="{EMERALD_LIGHT}" '
+            f'stroke-width="2" fill="none" stroke-linecap="round" '
+            f'stroke-linejoin="round"/></g></g>')
+        # "+1 passing" floats up where the token was collected
+        out.append(
+            f'<text x="{BOT_X + BOT_W + 8}" y="{token_y - 14}" font-family="{MONO}" '
+            f'font-size="11" fill="{EMERALD}" opacity="0">+1 passing'
+            f'<animate attributeName="opacity" values="0;0;1;0;0" '
+            f'keyTimes="0;{kt(arr - .05)};{kt(arr + .05)};{kt(arr + .9)};1" '
+            f'dur="{LOOP}s" repeatCount="indefinite"/>'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="0 0;0 0;0 -22;0 -22" keyTimes="0;{kt(arr)};'
+            f'{kt(arr + .9)};1" dur="{LOOP}s" repeatCount="indefinite"/>'
+            f'</text>')
+
+    # BitBot: jumps over every obstacle, bobs while running
+    keys, vals, splines = ["0"], ["0 0"], []
+    for arr in arrivals:
+        up, top, down = arr - AIR / 2, arr, arr + AIR / 2
+        keys += [kt(up), kt(top), kt(down)]
+        vals += ["0 0", f"0 -{JUMP}", "0 0"]
+        splines += ["0 0 1 1", ".2 .7 .4 1", ".6 0 .8 .3"]
+    keys.append("1")
+    vals.append("0 0")
+    splines.append("0 0 1 1")
+    out.append(f'<ellipse cx="{BOT_CX}" cy="{GROUND + 3}" rx="30" ry="4" '
+               f'fill="#000" opacity=".6"/>')
+    out.append(f'<circle cx="{BOT_CX}" cy="{GROUND - 50}" r="70" '
+               f'fill="url(#halo)"/>')
+    out.append(
+        f'<g><animateTransform attributeName="transform" type="translate" '
+        f'values="{";".join(vals)}" keyTimes="{";".join(keys)}" '
+        f'calcMode="spline" keySplines="{";".join(splines)}" '
+        f'dur="{LOOP}s" repeatCount="indefinite"/>'
+        f'<g><animateTransform attributeName="transform" type="translate" '
+        f'values="0 0;0 -3;0 0" dur=".36s" repeatCount="indefinite"/>'
+        f'<image x="{BOT_X}" y="{GROUND - BOT_H + 4}" width="{BOT_W}" '
+        f'height="{BOT_H}" href="{sprite("bitbot-96.png")}"/></g></g>')
+
+    # opening line and the closing toast
+    say = "let's ship it!"
+    sw = mono_w(say, 11.5) + 20
+    sx, sy = BOT_X + BOT_W - 6, GROUND - BOT_H - 22
+    out.append(
+        f'<g opacity="1"><animate attributeName="opacity" values="1;0;1" '
+        f'keyTimes="0;{kt(1.7)};{kt(LOOP - .01)}" calcMode="discrete" '
+        f'dur="{LOOP}s" repeatCount="indefinite"/>'
+        f'<rect x="{sx}" y="{sy}" width="{sw:.1f}" height="24" rx="7" '
+        f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>'
+        f'<text x="{sx + 10}" y="{sy + 16}" font-family="{MONO}" '
+        f'font-size="11.5" fill="{TEXT}">{esc(say)}</text></g>')
+    toast_at = arrivals[-1] + 0.9
+    toast = "✓ all tests passing · v1.0 shipped"
+    tw = mono_w(toast, 13) + 36
+    tx, ty = (w - tw) / 2, 112
+    out.append(
+        f'<g opacity="0"><animate attributeName="opacity" '
+        f'values="0;0;1;1" keyTimes="0;{kt(toast_at)};{kt(toast_at + .25)};1"'
+        f' dur="{LOOP}s" repeatCount="indefinite"/>'
+        f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="36" rx="10" '
+        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
+        f'stroke-opacity=".5"/>'
+        f'<text x="{w / 2}" y="{ty + 23}" font-family="{MONO}" '
+        f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
+        f'text-anchor="middle">{esc(toast)}</text></g>')
+    out.append("</g></svg>")
+    write("bitbot-game", out)
+
+
+# ------------------------------------------------------------------ cards ---
+CARD_W, CARD_H = 412, 176
+SUMMARY_CHARS = 52   # Inter 13px fits ~52 characters in the card's 372px
+
+PROJECTS = [
+    {
+        "name": "openagent-eval", "owner": "OpenAgentHQ",
+        "badge": ("flagship", AMBER),
+        "summary": ["Local-first evaluation for RAG systems and AI",
+                    "agents. 18+ metrics, CLI and SDK, framework-",
+                    "agnostic. The pytest of AI evaluation."],
+        "tags": ["evals", "rag", "agents"],
+    },
+    {
+        "name": "bitbot", "owner": "himanshu231204",
+        "badge": ("building now", EMERALD),
+        "summary": ["Open-source, voice-first assistant for Windows",
+                    "that sees your screen and talks back. Gemini",
+                    "Live, Google ADK, Electron and Python."],
+        "tags": ["voice", "gemini-live", "adk"],
+    },
+    {
+        "name": "localmem-mcp", "owner": "OpenAgentHQ",
+        "badge": ("mcp server", VIOLET),
+        "summary": ["Persistent, private memory for AI agents that",
+                    "runs entirely on your machine. No cloud calls,",
+                    "no API keys."],
+        "tags": ["mcp", "memory", "local-first"],
+    },
+    {
+        "name": "modeldock", "owner": "OpenAgentHQ",
+        "badge": ("good first issues", CYAN),
+        "summary": ["The package manager for local LLMs. Discover,",
+                    "download, verify and load models through",
+                    "Ollama, LM Studio and llama.cpp adapters."],
+        "tags": ["local-llms", "ollama", "python"],
+    },
+    {
+        "name": "prompt-migrate", "owner": "himanshu231204",
+        "badge": ("cli", VIOLET),
+        "summary": ["Alembic-style migrations for LLM prompts and",
+                    "agent configs. Versioned, reversible, with",
+                    "per-environment state and drift checks."],
+        "tags": ["prompts", "llmops", "stdlib-only"],
+    },
+    {
+        "name": "repo-heart", "owner": "OpenAgentHQ",
+        "badge": ("github actions", CYAN),
+        "summary": ["AI agents that triage issues, review PRs,",
+                    "repair CI and keep docs fresh, entirely in",
+                    "GitHub Actions. No server, any provider."],
+        "tags": ["agents", "ci", "automation"],
+    },
+]
+
+
+def build_card(p):
+    w, h = CARD_W, CARD_H
+    for line in p["summary"]:
+        if len(line) > SUMMARY_CHARS:
+            raise SystemExit(f"card {p['name']}: '{line}' is {len(line)} "
+                             f"chars, max is {SUMMARY_CHARS}")
+    out = [
+        svg_open(w, h),
+        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="10" '
+        f'fill="{SURFACE}" stroke="{BORDER}"/>',
+    ]
+    label, color = p["badge"]
+    _, badge = pill(20, 18, label, color, size=9.5, pad=6, h=18, upper=True)
+    out.append(badge)
+    owner = f'{p["owner"]}/'
+    out.append(
+        f'<text x="20" y="60" font-family="{MONO}" font-size="14" '
+        f'font-weight="600" xml:space="preserve"><tspan fill="{MUTED}" '
+        f'font-weight="400">{esc(owner)}</tspan><tspan fill="{TEXT}">'
+        f'{esc(p["name"])}</tspan></text>')
+    if 20 + mono_w(owner + p["name"], 14) > w - 20:
+        raise SystemExit(f"card {p['name']}: title overflows")
+    y = 86
+    for line in p["summary"]:
+        out.append(f'<text x="20" y="{y}" font-size="13" fill="{TEXT_2}">'
+                   f'{esc(line)}</text>')
+        y += 20
+    x = 20
+    for tag in p["tags"]:
+        tw = mono_w(tag, 10.5) + 14
+        out.append(
+            f'<rect x="{x:.1f}" y="{h - 34}" width="{tw:.1f}" height="20" '
+            f'rx="6" fill="{TERMINAL}" stroke="{BORDER}"/>'
+            f'<text x="{x + tw / 2:.1f}" y="{h - 20.2}" font-family="{MONO}" '
+            f'font-size="10.5" fill="{TEXT_2}" text-anchor="middle">'
+            f'{esc(tag)}</text>')
+        x += tw + 6
+    out.append(
+        f'<text x="{w - 20}" y="{h - 20}" font-family="{MONO}" '
+        f'font-size="11" fill="{MUTED}" text-anchor="end">open ↗</text>')
+    out.append("</svg>")
+    write(f"card-{p['name']}", out)
+
+
+# ------------------------------------------------------------------ stack ---
+STACK = [
+    ("languages", VIOLET, ["Python", "TypeScript", "SQL", "Bash"]),
+    ("llm / ai", CYAN, ["LangChain", "LangGraph", "Google ADK", "PyTorch",
+                        "Hugging Face"]),
+    ("models", EMERALD, ["OpenAI", "Anthropic", "Gemini", "Ollama",
+                         "llama.cpp"]),
+    ("agents", AMBER, ["MCP", "RAG", "ChromaDB", "evals", "tool calling"]),
+    ("infra", TEXT_2, ["FastAPI", "Next.js", "Docker", "Redis", "PostgreSQL",
+                       "GitHub Actions"]),
+]
 
 
 def build_stack():
-    render("stack", "cat stack.txt — bash", [
-        prompt("cat stack.txt"),
-        None,
-        kv("languages", "Python · TypeScript · SQL", value_color=PURPLE),
-        kv("ai/ml", "PyTorch · LangChain · LangGraph · Hugging Face"),
-        kv("", "OpenAI · Anthropic · Ollama"),
-        kv("infra", "FastAPI · Docker · Redis · ChromaDB · GitHub Actions"),
-        kv("tooling", "Git · Linux · pytest · MCP"),
-    ])
-
-
-PROJECTS = [
-    ("openagent-eval", "Python", "RAG + agent evaluation · 18+ metrics · CLI & SDK"),
-    ("modeldock", "Python", "local LLM manager · pluggable runtime adapters"),
-    ("run-git", "Python", "PyPI CLI · git workflows in a single command"),
-    ("mcp-web-search", "Python", "production MCP server · search + page extraction"),
-    ("ai-comment-copilot", "Python", "chrome extension · LangGraph multi-agent flows"),
-    ("ai-news-intelligence", "Python", "agent · monitors high-signal AI research"),
-    ("agent-skills", "Markdown", "agent skills · visual-concept-notes, contributor-ready"),
-]
-
-
-def build_projects():
-    lines = [prompt("ls -la ~/projects"), None]
-    for name, lang, desc in PROJECTS:
-        lines.append([
-            seg("drwxr-xr-x  ", DIM),
-            seg(name.ljust(22), BLUE),
-            seg(lang.ljust(12), PURPLE),
-            seg(desc, TEXT),
-        ])
-    render("projects", "ls -la ~/projects — bash", lines)
-
-
-OSS = [
-    ("langchain-ai/openwiki", "connector features, error handling, workflow preservation"),
-    ("OpenAgentHQ/openagent-eval", "13+ merged PRs · review workflows, tests, releases"),
-    ("OpenAgentHQ/modeldock", "LM Studio runtime adapter, CI/CD fixes"),
-    ("himanshu231204/avenx-js", "compiler documentation"),
-]
-
-
-def build_oss():
-    lines = [prompt("git log --author=himanshu231204 --oneline"), None]
-    for repo, work in OSS:
-        lines.append([
-            seg("*  ", ORANGE),
-            seg(repo.ljust(29), BLUE),
-            seg(work, TEXT),
-        ])
-    render("oss", "git log — bash", lines)
-
-
-WRITING = [
-    ("google-adk", "96-page visual notes · production agents with ADK 2.x"),
-    ("system-design-fundamentals", "16 runnable demos + a RAG API across 6 scaling stages"),
-    ("prompt-engineering-mastery", "7 modules · reasoning, RAG, security, evaluation"),
-    ("PyTorch-Mastery", "tensors and autograd through LLM fine-tuning"),
-    ("ml-mastery", "algorithms, notebooks, and reference guides"),
-    ("dl-mastery", "math-first deep learning, derivations to code"),
-]
-
-
-def build_writing():
-    lines = [
-        prompt("man himanshu"),
-        None,
-        [seg("  Long-form engineering references, written for practitioners.",
-             DIM)],
-        None,
+    w = WIDTH
+    row_h = 34
+    top = 56
+    h = top + row_h * len(STACK) + 12
+    out = [
+        svg_open(w, h),
+        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" '
+        f'fill="{SURFACE}" stroke="{BORDER}"/>',
+        f'<text x="24" y="34" font-family="{MONO}" font-size="12" '
+        f'fill="{MUTED}">// stack</text>',
     ]
-    for repo, desc in WRITING:
-        lines.append([
-            seg("  -rw-r--r--  ", DIM),
-            seg(repo.ljust(28), BLUE),
-            seg(desc, TEXT),
-        ])
-    render("writing", "man himanshu — bash", lines)
+    for r, (key, color, items) in enumerate(STACK):
+        y = top + r * row_h
+        out.append(
+            f'<circle cx="28" cy="{y + 12}" r="3.5" fill="{color}"/>'
+            f'<text x="40" y="{y + 16}" font-family="{MONO}" font-size="12" '
+            f'fill="{TEXT}">{esc(key)}</text>')
+        x = 150
+        for item in items:
+            iw = mono_w(item, 11.5) + 20
+            out.append(
+                f'<rect x="{x:.1f}" y="{y + 1}" width="{iw:.1f}" height="22" '
+                f'rx="6" fill="{TERMINAL}" stroke="{BORDER}"/>'
+                f'<text x="{x + iw / 2:.1f}" y="{y + 16}" '
+                f'font-family="{MONO}" font-size="11.5" fill="{TEXT_2}" '
+                f'text-anchor="middle">{esc(item)}</text>')
+            x += iw + 8
+        if x > w - 20:
+            raise SystemExit(f"stack row '{key}' overflows ({x:.0f}px)")
+    out.append("</svg>")
+    write("stack", out)
 
 
+# ----------------------------------------------------------------- status ---
 def build_status():
-    render("status", "himanshu@github: ~", [
-        [seg("$ ", GREEN), seg("echo ", TEXT), seg("$STATUS", CYAN)],
-        None,
-        [seg("  Open to collaboration on agentic systems, LLM "
-             "infrastructure, and devtools.", TEXT)],
-        None,
-        [seg("himanshu@github", CYAN), seg(":", TEXT), seg("~", BLUE),
-         seg("$ ", TEXT), ("█", GREEN)],
-    ])
-    # mark the trailing cursor as blinking
-    path = OUT / "status.svg"
-    svg = path.read_text(encoding="utf-8")
-    svg = svg.replace(f'<tspan fill="{GREEN}">█</tspan>',
-                      f'<tspan class="blink" fill="{GREEN}">█</tspan>')
-    path.write_text(svg, encoding="utf-8")
+    w, h = WIDTH, 150
+    out = [svg_open(w, h), STYLE, *tui_window(w, h, "echo $STATUS")]
+    lines = [
+        (70, [("Open to collaborating on agent infrastructure, LLM evals "
+               "and devtools.", TEXT)]),
+        (94, [("New contributors are welcome at OpenAgentHQ: pick a good "
+               "first issue.", TEXT_2)]),
+        (126, [("himanshu", EMERALD), ("@", MUTED), ("bityodha", CYAN),
+               (":~$ ", MUTED)]),
+    ]
+    for y, segs in lines:
+        spans = "".join(f'<tspan fill="{c}">{esc(t)}</tspan>'
+                        for t, c in segs)
+        out.append(f'<text x="22" y="{y}" font-family="{MONO}" '
+                   f'font-size="13" xml:space="preserve">{spans}</text>')
+    cx = 22 + mono_w("himanshu@bityodha:~$ ", 13)
+    out.append(f'<rect class="blink" x="{cx:.1f}" y="114" width="8" '
+               f'height="16" fill="{EMERALD}"/>')
+    out.append("</svg>")
+    write("status", out)
 
 
 if __name__ == "__main__":
-    print(f"building panels ({WIDTH}px wide, {MAX_CHARS} chars max)")
-    build_header()
-    build_whoami()
+    print("building assets")
+    build_hero()
+    build_focus()
+    build_game()
+    for project in PROJECTS:
+        build_card(project)
     build_stack()
-    build_projects()
-    build_oss()
-    build_writing()
     build_status()
