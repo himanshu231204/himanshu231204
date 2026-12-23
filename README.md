@@ -43,23 +43,23 @@
 
 ### `// writing & notes`
 
-| | |
-|---|---|
-| [**Builder's Brief**](https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/) | My newsletter on building and shipping AI systems |
-| [**bityodha.in/writing**](https://bityodha.in/writing) | Articles on agents, RAG and developer tooling |
-| [**Google ADK 2.x Notes**](https://himanshu231204.gumroad.com) | 96-page visual notes on production agents with ADK 2.x |
-| [**system-design-fundamentals**](https://github.com/himanshu231204/system-design-fundamentals) | 16 runnable demos plus a RAG API across six scaling stages |
-| [**prompt-engineering-mastery**](https://github.com/himanshu231204/prompt-engineering-mastery) | 7 modules: reasoning, RAG, security, evaluation |
-| [**ml-mastery**](https://github.com/himanshu231204/ml-mastery) · [**dl-mastery**](https://github.com/himanshu231204/dl-mastery) · [**PyTorch-Mastery**](https://github.com/himanshu231204/PyTorch-Mastery) | Math-first ML and deep learning, from derivations to code |
+<p>
+  <a href="https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/"><img src="assets/writing-builders-brief.svg" width="32%" alt="Builder's Brief newsletter: building and shipping AI systems" /></a>
+  <a href="https://bityodha.in/writing"><img src="assets/writing-articles.svg" width="32%" alt="bityodha.in/writing: articles on agents, RAG and developer tooling" /></a>
+  <a href="https://himanshu231204.gumroad.com"><img src="assets/writing-adk-notes.svg" width="32%" alt="Google ADK 2.x Notes: 96 pages of visual notes on production agents" /></a>
+  <a href="https://github.com/himanshu231204/system-design-fundamentals"><img src="assets/writing-system-design.svg" width="32%" alt="system-design-fundamentals: 16 demos and a RAG API across six scaling stages" /></a>
+  <a href="https://github.com/himanshu231204/prompt-engineering-mastery"><img src="assets/writing-prompt-engineering.svg" width="32%" alt="prompt-engineering-mastery: 7 modules on reasoning, RAG, security and evaluation" /></a>
+  <a href="https://github.com/himanshu231204/ml-mastery"><img src="assets/writing-ml-mastery.svg" width="32%" alt="ml-mastery: math-first ML with notebooks and guides" /></a>
+</p>
 
 ### `// open source`
 
-| Repository | My work |
-|---|---|
-| [langchain-ai/openwiki](https://github.com/langchain-ai/openwiki) | Env parsing, secret redaction, CLI and model-id fixes |
-| [langchain-ai/deepagents](https://github.com/langchain-ai/deepagents) | Windows update guidance |
-| [OpenAgentHQ/openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | Maintainer: reviews, tests and releases with 30+ contributors |
-| [OpenAgentHQ/modeldock](https://github.com/OpenAgentHQ/modeldock) | LM Studio runtime adapter, CI/CD fixes |
+<p>
+  <a href="https://github.com/langchain-ai/openwiki"><img src="assets/oss-openwiki.svg" width="49%" alt="langchain-ai/openwiki, contributor: env parsing, secret redaction, CLI fixes" /></a>
+  <a href="https://github.com/langchain-ai/deepagents"><img src="assets/oss-deepagents.svg" width="49%" alt="langchain-ai/deepagents, contributor: Windows update guidance" /></a>
+  <a href="https://github.com/OpenAgentHQ/openagent-eval"><img src="assets/oss-openagent-eval.svg" width="49%" alt="OpenAgentHQ/openagent-eval, maintainer: reviews and releases with 30+ contributors" /></a>
+  <a href="https://github.com/OpenAgentHQ/modeldock"><img src="assets/oss-modeldock.svg" width="49%" alt="OpenAgentHQ/modeldock, contributor: LM Studio runtime adapter, CI/CD fixes" /></a>
+</p>
 
 ### `// activity`
 

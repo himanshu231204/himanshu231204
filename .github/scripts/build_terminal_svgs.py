@@ -524,57 +524,211 @@ def build_game_still(w):
 
 
 # ------------------------------------------------------------------ cards ---
+# Each project card pairs a small animated illustration of what the project
+# does with its name, summary and tags. Illustrations use CSS animation only,
+# so the reduced-motion rule stills them.
 CARD_W, CARD_H = 412, 176
-SUMMARY_CHARS = 52   # Inter 13px fits ~52 characters in the card's 372px
+ART = 128            # the illustration panel is ART x (CARD_H - 32)
+SUMMARY_CHARS = 36   # Inter 12.5px in the ~240px text column
+
+CARD_CSS = (
+    "<style>"
+    ".spin{transform-box:fill-box;transform-origin:50% 100%;"
+    "animation:sw 3.2s ease-in-out infinite}"
+    "@keyframes sw{0%,100%{transform:rotate(-55deg)}55%{transform:rotate(48deg)}}"
+    ".blinkc{animation:bc 1.8s steps(1) infinite}"
+    "@keyframes bc{50%{opacity:.25}}"
+    ".draw{stroke-dasharray:240;animation:dr 2.6s linear infinite}"
+    "@keyframes dr{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}"
+    ".rise{animation:ri 3s ease-in-out infinite}"
+    "@keyframes ri{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}"
+    ".wave{transform-box:fill-box;transform-origin:0 50%;"
+    "animation:wv 1.6s ease-out infinite}"
+    "@keyframes wv{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.25)}}"
+    ".hop{animation:hp 2.4s ease-in-out infinite}"
+    "@keyframes hp{0%,100%{transform:translateX(0)}50%{transform:translateX(4px)}}"
+    "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+    "</style>"
+)
+
+
+def art_eval(cx, cy):
+    """openagent-eval: a score gauge whose needle sweeps, plus a checklist."""
+    r = 34
+    ticks = "".join(
+        f'<line x1="{cx + (r - 6) * c:.1f}" y1="{cy - (r - 6) * s:.1f}" '
+        f'x2="{cx + r * c:.1f}" y2="{cy - r * s:.1f}" stroke="{BORDER_ACTIVE}" '
+        f'stroke-width="2"/>'
+        for c, s in ((-1, 0), (-.71, .71), (0, 1), (.71, .71), (1, 0)))
+    return (
+        f'<path d="M{cx - r} {cy} A{r} {r} 0 0 1 {cx + r} {cy}" fill="none" '
+        f'stroke="{ELEVATED}" stroke-width="8" stroke-linecap="round"/>'
+        f'<path d="M{cx - r} {cy} A{r} {r} 0 0 1 {cx + r * .71:.1f} '
+        f'{cy - r * .71:.1f}" fill="none" stroke="{EMERALD}" stroke-width="8" '
+        f'stroke-linecap="round" opacity=".85"/>{ticks}'
+        f'<line class="spin" x1="{cx}" y1="{cy}" x2="{cx}" y2="{cy - r + 8}" '
+        f'stroke="{AMBER}" stroke-width="3" stroke-linecap="round"/>'
+        f'<circle cx="{cx}" cy="{cy}" r="5" fill="{AMBER}"/>'
+        + "".join(
+            f'<g transform="translate({cx - 30} {cy + 18 + i * 14})">'
+            f'<rect width="9" height="9" rx="2" fill="{EMERALD}" '
+            f'fill-opacity=".2" stroke="{EMERALD}"/>'
+            f'<path d="M2 4.5l2 2 3-4" stroke="{EMERALD_LIGHT}" fill="none" '
+            f'stroke-width="1.4"/><rect x="15" y="3" width="{44 - i * 10}" '
+            f'height="3" rx="1.5" fill="{BORDER_ACTIVE}"/></g>'
+            for i in range(2)))
+
+
+def art_bitbot(cx, cy):
+    """bitbot: BitBot talking, with voice waves coming off it."""
+    waves = "".join(
+        f'<path class="wave" style="animation-delay:{i * .5}s" '
+        f'd="M{cx + 26 + i * 8} {cy - 30} q10 14 0 28" fill="none" '
+        f'stroke="{EMERALD_LIGHT}" stroke-width="2" stroke-linecap="round"/>'
+        for i in range(3))
+    return (
+        f'<g class="rise"><image x="{cx - 34}" y="{cy - 58}" width="48" '
+        f'height="67" href="{sprite("bitbot-96.png")}"/></g>{waves}'
+        f'<rect x="{cx - 44}" y="{cy + 22}" width="88" height="20" rx="10" '
+        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
+        f'stroke-opacity=".5"/>'
+        f'<text x="{cx}" y="{cy + 36}" font-family="{MONO}" font-size="10" '
+        f'fill="{EMERALD_LIGHT}" text-anchor="middle">"hey bitbot"</text>')
+
+
+def art_memory(cx, cy):
+    """localmem-mcp: a memory chip whose cells light up as it remembers."""
+    out = [f'<rect x="{cx - 38}" y="{cy - 34}" width="76" height="60" rx="6" '
+           f'fill="{TERMINAL}" stroke="{VIOLET}" stroke-opacity=".6"/>']
+    for i in range(7):   # pins
+        for side in (-1, 1):
+            out.append(f'<rect x="{cx - 33 + i * 11}" '
+                       f'y="{cy - 40 if side < 0 else cy + 26}" width="5" '
+                       f'height="6" fill="{BORDER_ACTIVE}"/>')
+    for r in range(4):
+        for c in range(6):
+            on = (r * 6 + c) % 3 != 1
+            delay = ((r * 6 + c) * 37 % 17) / 10
+            cls = (f' class="blinkc" style="animation-delay:{delay}s"'
+                   if on else "")
+            out.append(
+                f'<rect{cls} x="{cx - 30 + c * 10.5:.1f}" y="{cy - 26 + r * 12}" '
+                f'width="7" height="8" rx="1.5" '
+                f'fill="{VIOLET if on else ELEVATED}"/>')
+    out.append(f'<text x="{cx}" y="{cy + 48}" font-family="{MONO}" '
+               f'font-size="10" fill="{MUTED}" text-anchor="middle">'
+               f'0 API calls</text>')
+    return "".join(out)
+
+
+def art_dock(cx, cy):
+    """modeldock: model packages sliding into a dock."""
+    out = [f'<rect x="{cx - 44}" y="{cy + 18}" width="88" height="8" rx="3" '
+           f'fill="{BORDER_ACTIVE}"/>']
+    boxes = [(-30, CYAN, "q4"), (0, VIOLET, "gguf"), (30, EMERALD, "8b")]
+    for i, (dx, color, label) in enumerate(boxes):
+        out.append(
+            f'<g class="hop" style="animation-delay:{i * .3}s">'
+            f'<rect x="{cx + dx - 13}" y="{cy - 10}" width="26" height="28" '
+            f'rx="4" fill="{color}" fill-opacity=".15" stroke="{color}"/>'
+            f'<line x1="{cx + dx - 13}" y1="{cy - 2}" x2="{cx + dx + 13}" '
+            f'y2="{cy - 2}" stroke="{color}" stroke-opacity=".6"/>'
+            f'<text x="{cx + dx}" y="{cy + 12}" font-family="{MONO}" '
+            f'font-size="8.5" fill="{color}" text-anchor="middle">{label}'
+            f'</text></g>')
+    out.append(f'<text x="{cx}" y="{cy - 26}" font-family="{MONO}" '
+               f'font-size="10" fill="{MUTED}" text-anchor="middle">'
+               f'ollama · lm studio</text>')
+    out.append(f'<text x="{cx}" y="{cy + 44}" font-family="{MONO}" '
+               f'font-size="10" fill="{MUTED}" text-anchor="middle">'
+               f'llama.cpp</text>')
+    return "".join(out)
+
+
+def art_migrate(cx, cy):
+    """prompt-migrate: a version timeline, upgrade forward and back."""
+    xs = [cx - 36, cx, cx + 36]
+    out = [f'<line x1="{xs[0]}" y1="{cy}" x2="{xs[2]}" y2="{cy}" '
+           f'stroke="{BORDER_ACTIVE}" stroke-width="2"/>',
+           f'<line class="draw" x1="{xs[0]}" y1="{cy}" x2="{xs[2]}" '
+           f'y2="{cy}" stroke="{CYAN}" stroke-width="2"/>']
+    for i, x in enumerate(xs):
+        color = CYAN if i < 2 else EMERALD
+        out.append(f'<circle cx="{x}" cy="{cy}" r="9" fill="{TERMINAL}" '
+                   f'stroke="{color}" stroke-width="2"/>'
+                   f'<text x="{x}" y="{cy + 3.5}" font-family="{MONO}" '
+                   f'font-size="9" fill="{color}" text-anchor="middle">'
+                   f'v{i + 1}</text>')
+    out.append(
+        f'<text x="{cx}" y="{cy - 24}" font-family="{MONO}" font-size="10" '
+        f'fill="{EMERALD}" text-anchor="middle">upgrade →</text>'
+        f'<text x="{cx}" y="{cy + 32}" font-family="{MONO}" font-size="10" '
+        f'fill="{AMBER}" text-anchor="middle">← downgrade</text>')
+    return "".join(out)
+
+
+def art_heart(cx, cy):
+    """repo-heart: a heartbeat line running across the repo."""
+    pts = (f"M{cx - 46} {cy} h20 l6 -14 l8 30 l8 -36 l7 26 l5 -6 h38")
+    return (
+        f'<path d="{pts}" fill="none" stroke="{ELEVATED}" stroke-width="3"/>'
+        f'<path class="draw" d="{pts}" fill="none" stroke="#f472b6" '
+        f'stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'
+        f'<path class="blinkc" d="M{cx} {cy + 40} c-12 -8 -14 -18 -6 -21 '
+        f'c4 -1.5 6 1 6 3 c0 -2 2 -4.5 6 -3 c8 3 6 13 -6 21z" '
+        f'fill="#f472b6" opacity=".85"/>'
+        f'<text x="{cx}" y="{cy - 30}" font-family="{MONO}" font-size="10" '
+        f'fill="{MUTED}" text-anchor="middle">24/7 · actions</text>')
+
 
 PROJECTS = [
     {
         "name": "openagent-eval", "owner": "OpenAgentHQ",
-        "badge": ("flagship", AMBER),
-        "summary": ["Local-first evaluation for RAG systems and AI",
-                    "agents. 18+ metrics, CLI and SDK, framework-",
-                    "agnostic. The pytest of AI evaluation."],
+        "badge": ("flagship", AMBER), "art": art_eval,
+        "summary": ["Local-first evaluation for RAG",
+                    "systems and AI agents. 18+",
+                    "metrics, CLI and SDK."],
         "tags": ["evals", "rag", "agents"],
     },
     {
         "name": "bitbot", "owner": "himanshu231204",
-        "badge": ("building now", EMERALD),
-        "summary": ["Open-source, voice-first assistant for Windows",
-                    "that sees your screen and talks back. Gemini",
-                    "Live, Google ADK, Electron and Python."],
+        "badge": ("building now", EMERALD), "art": art_bitbot,
+        "summary": ["Voice-first assistant for Windows",
+                    "that sees your screen and talks",
+                    "back. Gemini Live + Google ADK."],
         "tags": ["voice", "gemini-live", "adk"],
     },
     {
         "name": "localmem-mcp", "owner": "OpenAgentHQ",
-        "badge": ("mcp server", VIOLET),
-        "summary": ["Persistent, private memory for AI agents that",
-                    "runs entirely on your machine. No cloud calls,",
-                    "no API keys."],
+        "badge": ("mcp server", VIOLET), "art": art_memory,
+        "summary": ["Persistent, private memory for",
+                    "AI agents that runs entirely on",
+                    "your machine. No API keys."],
         "tags": ["mcp", "memory", "local-first"],
     },
     {
         "name": "modeldock", "owner": "OpenAgentHQ",
-        "badge": ("good first issues", CYAN),
-        "summary": ["The package manager for local LLMs. Discover,",
-                    "download, verify and load models through",
-                    "Ollama, LM Studio and llama.cpp adapters."],
-        "tags": ["local-llms", "ollama", "python"],
+        "badge": ("good first issues", CYAN), "art": art_dock,
+        "summary": ["The package manager for local",
+                    "LLMs: discover, download, verify",
+                    "and load models."],
+        "tags": ["local-llms", "ollama"],
     },
     {
         "name": "prompt-migrate", "owner": "himanshu231204",
-        "badge": ("cli", VIOLET),
-        "summary": ["Alembic-style migrations for LLM prompts and",
-                    "agent configs. Versioned, reversible, with",
-                    "per-environment state and drift checks."],
-        "tags": ["prompts", "llmops", "stdlib-only"],
+        "badge": ("cli", VIOLET), "art": art_migrate,
+        "summary": ["Alembic-style migrations for LLM",
+                    "prompts and agent configs, with",
+                    "drift checks per environment."],
+        "tags": ["prompts", "llmops"],
     },
     {
         "name": "repo-heart", "owner": "OpenAgentHQ",
-        "badge": ("github actions", CYAN),
-        "summary": ["AI agents that triage issues, review PRs,",
-                    "repair CI and keep docs fresh, entirely in",
-                    "GitHub Actions. No server, any provider."],
-        "tags": ["agents", "ci", "automation"],
+        "badge": ("github actions", CYAN), "art": art_heart,
+        "summary": ["AI agents that triage issues,",
+                    "review PRs and repair CI inside",
+                    "GitHub Actions. No server."],
+        "tags": ["agents", "ci"],
     },
 ]
 
@@ -585,42 +739,152 @@ def build_card(p):
         if len(line) > SUMMARY_CHARS:
             raise SystemExit(f"card {p['name']}: '{line}' is {len(line)} "
                              f"chars, max is {SUMMARY_CHARS}")
+    ax, ay, ah = 16, 16, h - 32
+    tx = ax + ART + 18
     out = [
-        svg_open(w, h),
-        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="10" '
+        svg_open(w, h), CARD_CSS,
+        f'<defs>{dot_grid("adots")}</defs>',
+        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" '
         f'fill="{SURFACE}" stroke="{BORDER}"/>',
+        # illustration panel
+        f'<rect x="{ax}" y="{ay}" width="{ART}" height="{ah}" rx="9" '
+        f'fill="{TERMINAL}" stroke="{BORDER}"/>'
+        f'<rect x="{ax}" y="{ay}" width="{ART}" height="{ah}" rx="9" '
+        f'fill="url(#adots)"/>',
+        p["art"](ax + ART / 2, ay + ah / 2 + 4),
     ]
     label, color = p["badge"]
-    _, badge = pill(20, 18, label, color, size=9.5, pad=6, h=18, upper=True)
+    _, badge = pill(tx, 18, label, color, size=9, pad=6, h=17, upper=True)
     out.append(badge)
-    owner = f'{p["owner"]}/'
     out.append(
-        f'<text x="20" y="60" font-family="{MONO}" font-size="14" '
-        f'font-weight="600" xml:space="preserve"><tspan fill="{MUTED}" '
-        f'font-weight="400">{esc(owner)}</tspan><tspan fill="{TEXT}">'
-        f'{esc(p["name"])}</tspan></text>')
-    if 20 + mono_w(owner + p["name"], 14) > w - 20:
+        f'<text x="{tx}" y="{56}" font-family="{MONO}" font-size="10.5" '
+        f'fill="{MUTED}">{esc(p["owner"])} /</text>'
+        f'<text x="{tx}" y="{76}" font-family="{MONO}" font-size="16" '
+        f'font-weight="700" fill="{TEXT}">{esc(p["name"])}</text>')
+    if tx + mono_w(p["name"], 16) > w - 14:
         raise SystemExit(f"card {p['name']}: title overflows")
-    y = 86
+    y = 98
     for line in p["summary"]:
-        out.append(f'<text x="20" y="{y}" font-size="13" fill="{TEXT_2}">'
-                   f'{esc(line)}</text>')
-        y += 20
-    x = 20
+        out.append(f'<text x="{tx}" y="{y}" font-size="12.5" '
+                   f'fill="{TEXT_2}">{esc(line)}</text>')
+        y += 18
+    x = tx
     for tag in p["tags"]:
-        tw = mono_w(tag, 10.5) + 14
+        tw = mono_w("#" + tag, 10) + 12
         out.append(
-            f'<rect x="{x:.1f}" y="{h - 34}" width="{tw:.1f}" height="20" '
-            f'rx="6" fill="{TERMINAL}" stroke="{BORDER}"/>'
-            f'<text x="{x + tw / 2:.1f}" y="{h - 20.2}" font-family="{MONO}" '
-            f'font-size="10.5" fill="{TEXT_2}" text-anchor="middle">'
-            f'{esc(tag)}</text>')
-        x += tw + 6
+            f'<text x="{x + 6:.1f}" y="{h - 20}" font-family="{MONO}" '
+            f'font-size="10" fill="{CYAN}">#{esc(tag)}</text>')
+        x += tw
     out.append(
-        f'<text x="{w - 20}" y="{h - 20}" font-family="{MONO}" '
-        f'font-size="11" fill="{MUTED}" text-anchor="end">open ↗</text>')
+        f'<text x="{w - 16}" y="{h - 20}" font-family="{MONO}" '
+        f'font-size="11" fill="{MUTED}" text-anchor="end">↗</text>')
     out.append("</svg>")
     write(f"card-{p['name']}", out)
+
+
+# ---------------------------------------------------------------- writing ---
+# Writing and notes as small documents with a folded corner, three to a row.
+DOC_W, DOC_H = 268, 132
+
+WRITING = [
+    ("writing-builders-brief", "newsletter", VIOLET, "Builder's Brief",
+     ["Building and shipping", "AI systems, every issue."]),
+    ("writing-articles", "articles", CYAN, "bityodha.in/writing",
+     ["Agents, RAG and", "developer tooling."]),
+    ("writing-adk-notes", "visual notes · 96 pages", AMBER,
+     "Google ADK 2.x Notes", ["Production agents with", "Google's ADK."]),
+    ("writing-system-design", "runnable repo", EMERALD,
+     "system-design-fundamentals",
+     ["16 demos and a RAG API", "across six scaling stages."]),
+    ("writing-prompt-engineering", "course repo", EMERALD,
+     "prompt-engineering-mastery",
+     ["7 modules: reasoning,", "RAG, security, evaluation."]),
+    ("writing-ml-mastery", "learning repo", EMERALD, "ml-mastery",
+     ["Math-first ML with", "notebooks and guides."]),
+]
+
+
+def build_doc(name, kind, color, title, lines):
+    w, h, fold = DOC_W, DOC_H, 18
+    out = [
+        svg_open(w, h),
+        f'<path d="M.5 10.5a10 10 0 0 1 10-10H{w - fold - .5}L{w - .5} '
+        f'{fold + .5}V{h - 10.5}a10 10 0 0 1-10 10H10.5a10 10 0 0 1-10-10z" '
+        f'fill="{SURFACE}" stroke="{BORDER}"/>',
+        f'<path d="M{w - fold - .5} .5V{fold - 4}a4 4 0 0 0 4 4H{w - .5}" '
+        f'fill="{ELEVATED}" stroke="{BORDER}"/>',
+        f'<rect x="0" y="18" width="3" height="28" fill="{color}"/>',
+        f'<text x="18" y="30" font-family="{MONO}" font-size="9.5" '
+        f'fill="{color}" letter-spacing=".08em">{esc(kind.upper())}</text>',
+        f'<text x="18" y="56" font-family="{MONO}" font-size="13" '
+        f'font-weight="700" fill="{TEXT}">{esc(title)}</text>',
+    ]
+    if 18 + mono_w(title, 13) > w - 12:
+        raise SystemExit(f"doc {name}: title overflows")
+    y = 80
+    for line in lines:
+        out.append(f'<text x="18" y="{y}" font-size="12" fill="{TEXT_2}">'
+                   f'{esc(line)}</text>')
+        y += 17
+    out.append(f'<text x="{w - 16}" y="{h - 14}" font-family="{MONO}" '
+               f'font-size="11" fill="{MUTED}" text-anchor="end">read ↗</text>')
+    out.append("</svg>")
+    write(name, out)
+
+
+# ------------------------------------------------------------ open source ---
+# Open-source repos as commit-graph cards: a branch line with commit dots
+# merging into the repo's main line, then the repo, my role and my work.
+OSS_W, OSS_H = 412, 104
+
+OSS = [
+    ("oss-openwiki", "langchain-ai", "openwiki", "contributor", CYAN,
+     "Env parsing, secret redaction, CLI fixes", 4),
+    ("oss-deepagents", "langchain-ai", "deepagents", "contributor", CYAN,
+     "Windows update guidance", 1),
+    ("oss-openagent-eval", "OpenAgentHQ", "openagent-eval", "maintainer",
+     EMERALD, "Reviews and releases, 30+ contributors", 5),
+    ("oss-modeldock", "OpenAgentHQ", "modeldock", "contributor", VIOLET,
+     "LM Studio runtime adapter, CI/CD fixes", 3),
+]
+
+
+def build_oss(name, org, repo, role, color, work, commits):
+    w, h = OSS_W, OSS_H
+    out = [svg_open(w, h),
+           f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="12" '
+           f'fill="{SURFACE}" stroke="{BORDER}"/>']
+    # commit graph: main line on the left, a branch with N commits merging
+    mx, top, bot = 26, 18, h - 18
+    bx = mx + 22
+    out.append(f'<line x1="{mx}" y1="{top}" x2="{mx}" y2="{bot}" '
+               f'stroke="{BORDER_ACTIVE}" stroke-width="2"/>')
+    by0, by1 = top + 14, bot - 14
+    out.append(
+        f'<path d="M{mx} {top + 4} C{mx} {by0} {bx} {top + 4} {bx} {by0} '
+        f'V{by1} C{bx} {bot - 4} {mx} {by1} {mx} {bot - 4}" fill="none" '
+        f'stroke="{color}" stroke-width="2"/>')
+    n = max(1, min(commits, 5))
+    for i in range(n):
+        cy = by0 + (by1 - by0) * (i + .5) / n
+        out.append(f'<circle cx="{bx}" cy="{cy:.1f}" r="3.5" fill="{SURFACE}" '
+                   f'stroke="{color}" stroke-width="2"/>')
+    out.append(f'<circle cx="{mx}" cy="{bot - 4}" r="4.5" fill="{color}"/>')
+    tx = bx + 24
+    out.append(
+        f'<text x="{tx}" y="34" font-family="{MONO}" font-size="10.5" '
+        f'fill="{MUTED}">{esc(org)} /</text>'
+        f'<text x="{tx}" y="56" font-family="{MONO}" font-size="15" '
+        f'font-weight="700" fill="{TEXT}">{esc(repo)}</text>'
+        f'<text x="{tx}" y="80" font-size="12" fill="{TEXT_2}">'
+        f'{esc(work)}</text>')
+    _, badge = pill(w - 16 - (mono_w(role.upper(), 9) + 12), 18, role, color,
+                    size=9, pad=6, h=17, upper=True)
+    out.append(badge)
+    if tx + len(work) * 6.3 > w - 12:
+        raise SystemExit(f"oss {name}: work line overflows")
+    out.append("</svg>")
+    write(name, out)
 
 
 # ------------------------------------------------------------------ stack ---
@@ -793,5 +1057,9 @@ if __name__ == "__main__":
     build_game()
     for project in PROJECTS:
         build_card(project)
+    for doc in WRITING:
+        build_doc(*doc)
+    for item in OSS:
+        build_oss(*item)
     build_stack()
     build_status()
