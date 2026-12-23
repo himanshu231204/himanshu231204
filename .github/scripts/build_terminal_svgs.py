@@ -1212,6 +1212,66 @@ def build_status():
     write("status", out)
 
 
+# ----------------------------------------------------------------- secret ---
+# The easter egg behind `sudo bitbot --secret`: BitBot in sunglasses, with a
+# dev joke that changes every few seconds.
+JOKES = [
+    ("Why do programmers prefer dark mode?", "Because light attracts bugs."),
+    ("My code works and I don't know why.", "My code broke and I don't know why."),
+    ("I asked the agent to fix one bug.", "It opened a PR with 47 files."),
+    ("There are 10 kinds of people.", "Those who read binary and those who don't."),
+    ("It works on my machine.", "Then we'll ship your machine."),
+]
+
+
+def build_secret():
+    w, h = WIDTH, 230
+    n = len(JOKES)
+    period = n * 4
+    css = ["<style>.joke{opacity:0;animation:jk %ds infinite}" % period,
+           "@keyframes jk{0%%,%.1f%%{opacity:1}%.1f%%,100%%{opacity:0}}"
+           % (100 / n - 2, 100 / n),
+           "@media (prefers-reduced-motion:reduce){.joke{animation:none}"
+           ".joke0{opacity:1}}</style>"]
+    out = [svg_open(w, h), STYLE, "".join(css),
+           f"<defs>{dot_grid()}</defs>",
+           *tui_window(w, h, "sudo bitbot --secret", ("access granted", AMBER))]
+    # BitBot in sunglasses
+    s = 120 / 355
+    bx, by = 44, 72
+    bw = 257 * s
+    out.append(f'<g transform="translate({bx} {by})"><g class="bob">'
+               f'<image width="{bw:.1f}" height="120" '
+               f'href="{sprite("bitbot-180.png")}"/>'
+               f'<path d="M{70 * s:.1f} {150 * s:.1f} h{126 * s:.1f} '
+               f'v{20 * s:.1f} q-4 {22 * s:.1f} -{24 * s:.1f} {22 * s:.1f} '
+               f'h-{18 * s:.1f} q-{18 * s:.1f} 0 -{24 * s:.1f} -{20 * s:.1f} '
+               f'h-{14 * s:.1f} q-{6 * s:.1f} {20 * s:.1f} -{24 * s:.1f} '
+               f'{20 * s:.1f} h-{18 * s:.1f} q-{20 * s:.1f} 0 -{24 * s:.1f} '
+               f'-{22 * s:.1f} z" fill="#050505" stroke="{AMBER}" '
+               f'stroke-width="1"/>'
+               f'<rect x="{80 * s:.1f}" y="{154 * s:.1f}" width="{14 * s:.1f}" '
+               f'height="{4 * s:.1f}" rx="1" fill="#ffffff" opacity=".7"/>'
+               f'</g></g>')
+    tx = 200
+    out.append(f'<text x="{tx}" y="76" font-family="{MONO}" font-size="12" '
+               f'fill="{AMBER}">[sudo] password for visitor: ********</text>'
+               f'<text x="{tx}" y="98" font-family="{MONO}" font-size="12" '
+               f'fill="{EMERALD}">✓ access granted. you found the secret room.'
+               f'</text>')
+    for i, (q, a) in enumerate(JOKES):
+        out.append(f'<g class="joke joke{i}" style="animation-delay:{i * 4}s">'
+                   f'<text x="{tx}" y="140" font-family="{MONO}" '
+                   f'font-size="13" fill="{TEXT}">&gt; {esc(q)}</text>'
+                   f'<text x="{tx}" y="164" font-family="{MONO}" '
+                   f'font-size="13" fill="{CYAN}">&gt; {esc(a)}</text></g>')
+    out.append(f'<text x="{tx}" y="204" font-family="{MONO}" '
+               f'font-size="10.5" fill="{MUTED}">psst: view this README\'s '
+               f'source for one more secret</text>')
+    out.append("</svg>")
+    write("secret", out)
+
+
 if __name__ == "__main__":
     print("building assets")
     build_hero()
@@ -1227,3 +1287,4 @@ if __name__ == "__main__":
         build_key(i, *key)
     build_stack()
     build_status()
+    build_secret()

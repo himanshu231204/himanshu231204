@@ -17,9 +17,28 @@
   <a href="https://bityodha.in"><img src="assets/key-bityodha.svg" width="39%" alt="bityodha.in" /></a>
 </p>
 
+<img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/bitbot-now.svg" width="100%" alt="BitBot's live status: its mood follows the last week of contributions, and it works by day and sleeps at night, India time. Updated every hour." />
+
 <img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-an-AI-app: it runs through the AI engineering lifecycle (data, spec, code, test, eval, deploy), jumping dirty data, a vague spec, a merge conflict, a flaky test, a hallucination and a 429. Each stage lights up as it clears and a terminal shows the stage's command, ending on: data to deploy, AI app shipped." />
 
 <img src="assets/focus.svg" width="100%" alt="Building now: retrieval systems (RAG pipelines and embeddings), agentic infrastructure (LangGraph and MCP servers), developer tooling (local-first CLIs and proxies)." />
+
+### `// play tic-tac-toe with BitBot`
+
+<table><tr>
+<td>
+
+<a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C0&body=Press+Create+to+play+square+1.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-0.svg" width="96" alt="square 1" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C1&body=Press+Create+to+play+square+2.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-1.svg" width="96" alt="square 2" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C2&body=Press+Create+to+play+square+3.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-2.svg" width="96" alt="square 3" /></a><br/><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C3&body=Press+Create+to+play+square+4.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-3.svg" width="96" alt="square 4" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C4&body=Press+Create+to+play+square+5.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-4.svg" width="96" alt="square 5" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C5&body=Press+Create+to+play+square+6.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-5.svg" width="96" alt="square 6" /></a><br/><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C6&body=Press+Create+to+play+square+7.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-6.svg" width="96" alt="square 7" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C7&body=Press+Create+to+play+square+8.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-7.svg" width="96" alt="square 8" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C8&body=Press+Create+to+play+square+9.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-8.svg" width="96" alt="square 9" /></a>
+
+</td>
+<td>
+
+<img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-status.svg" width="420" alt="The current game against BitBot: whose move it is, the last moves and the all-time score of humans, BitBot and draws." />
+
+</td>
+</tr></table>
+
+<sub>Tap an empty square, then press <b>Create</b> on the issue that opens. BitBot plays back and the board updates in a few minutes.</sub>
 
 ### `// projects`
 
@@ -47,6 +66,11 @@
 ### `// writing & notes`
 
 <p>
+  <a href="https://dev.to/himanshu231204"><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/latest-article.svg" width="49%" alt="My newest article on DEV, updated automatically." /></a>
+  <a href="https://www.youtube.com/channel/UCx9ZIibgks2SXqO1lxINEHA/shorts"><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/latest-short.svg" width="49%" alt="My newest YouTube Short, updated automatically." /></a>
+</p>
+
+<p>
   <a href="https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/"><img src="assets/writing-builders-brief.svg" width="32%" alt="Builder's Brief newsletter: building and shipping AI systems" /></a>
   <a href="https://bityodha.in/writing"><img src="assets/writing-articles.svg" width="32%" alt="bityodha.in/writing: articles on agents, RAG and developer tooling" /></a>
   <a href="https://himanshu231204.gumroad.com"><img src="assets/writing-adk-notes.svg" width="32%" alt="Google ADK 2.x Notes: 96 pages of visual notes on production agents" /></a>
@@ -68,7 +92,16 @@
 
 <img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/contributions.svg" width="100%" alt="BitBot scans the last year of contributions: the graph lights up week by week, with the year's total, current streak, longest streak and best day underneath. Updated daily." />
 
+<img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/last-shipped.svg" width="100%" alt="git log -1: my most recent public commit, updated every hour." />
+
 <img src="assets/status.svg" width="100%" alt="echo $STATUS: open to collaborating on agent infrastructure, LLM evals and devtools. New contributors are welcome at OpenAgentHQ." />
+
+<details>
+<summary><code>$ sudo bitbot --secret</code></summary>
+
+<img src="assets/secret.svg" width="100%" alt="Access granted: BitBot in sunglasses tells a rotating set of developer jokes." />
+
+</details>
 
 <details>
 <summary>Plain text version</summary>
@@ -96,4 +129,10 @@ I build AI agents, retrieval systems and local-first developer tools. Site: [bit
   bityodha.in's design system. Edit .github/scripts/build_terminal_svgs.py,
   then run:
       python3 .github/scripts/build_terminal_svgs.py
+-->
+
+<!--
+  You read the source. BitBot respects that.
+  Secret command: tap square 5 first. It is the strongest opening,
+  and BitBot knows it. Say hi on bityodha.in.
 -->
