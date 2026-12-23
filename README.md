@@ -39,7 +39,7 @@
   <a href="https://github.com/himanshu231204?tab=repositories"><img src="https://img.shields.io/badge/all_repos_→-121215?style=flat-square&logo=github&logoColor=10b981" alt="All repositories" /></a>
 </p>
 
-<img src="assets/stack.svg" width="100%" alt="Stack. Languages: Python, TypeScript, SQL, Bash. LLM and AI: LangChain, LangGraph, Google ADK, PyTorch, Hugging Face. Models: OpenAI, Anthropic, Gemini, Ollama, llama.cpp. Agents: MCP, RAG, ChromaDB, evals, tool calling. Infra: FastAPI, Next.js, Docker, Redis, PostgreSQL, GitHub Actions." />
+<img src="assets/stack.svg" width="100%" alt="Spec-driven agentic development: spec.md, plan, agents build, evals, review, ship, iterating until the evals pass, with Claude Code, Codex, DeepSeek, MCP and agent skills as the harness. Stack layers: agents and AI (LLM agents, RAG, MCP servers, LangGraph, LangChain, Google ADK, evals, tool calling); models (OpenAI, Anthropic, Gemini, DeepSeek, Ollama, llama.cpp, Hugging Face, PyTorch); frontend (Next.js, React, TypeScript, Tailwind CSS, Electron); backend and data (Python, FastAPI, Node.js, PostgreSQL, Supabase, Redis, ChromaDB, Drizzle); ship and observe (Docker, GitHub Actions, Vercel, Langfuse, OpenTelemetry, pytest, Vitest, Playwright)." />
 
 ### `// writing & notes`
 
@@ -74,7 +74,8 @@
 I build AI agents, retrieval systems and local-first developer tools. Site: [bityodha.in](https://bityodha.in).
 
 - **Building now:** retrieval systems (RAG pipelines and embeddings) · agentic infrastructure (LangGraph and MCP servers) · developer tooling (local-first CLIs and proxies)
-- **Stack:** Python, TypeScript, SQL · LangChain, LangGraph, Google ADK, PyTorch, Hugging Face · OpenAI, Anthropic, Gemini, Ollama · MCP, RAG, ChromaDB · FastAPI, Next.js, Docker, Redis, PostgreSQL, GitHub Actions
+- **Agentic development:** spec-driven workflows with Claude Code, Codex and DeepSeek as the harness: spec, plan, agents build, evals, review, ship
+- **Stack:** LLM agents, RAG, MCP, LangGraph, LangChain, Google ADK, evals · OpenAI, Anthropic, Gemini, DeepSeek, Ollama, PyTorch · Next.js, React, TypeScript, Tailwind CSS, Electron · Python, FastAPI, Node.js, PostgreSQL, Supabase, Redis, ChromaDB · Docker, GitHub Actions, Vercel, Langfuse, OpenTelemetry, Playwright
 
 | Project | What it is |
 |---|---|

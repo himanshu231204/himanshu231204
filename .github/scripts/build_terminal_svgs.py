@@ -624,48 +624,140 @@ def build_card(p):
 
 
 # ------------------------------------------------------------------ stack ---
-STACK = [
-    ("languages", VIOLET, ["Python", "TypeScript", "SQL", "Bash"]),
-    ("llm / ai", CYAN, ["LangChain", "LangGraph", "Google ADK", "PyTorch",
-                        "Hugging Face"]),
-    ("models", EMERALD, ["OpenAI", "Anthropic", "Gemini", "Ollama",
-                         "llama.cpp"]),
-    ("agents", AMBER, ["MCP", "RAG", "ChromaDB", "evals", "tool calling"]),
-    ("infra", TEXT_2, ["FastAPI", "Next.js", "Docker", "Redis", "PostgreSQL",
-                       "GitHub Actions"]),
+# The agentic loop drawn on top, then the stack as physical layers.
+LOOP_STEPS = ["spec.md", "plan", "agents build", "evals", "review", "ship"]
+HARNESSES = ["Claude Code", "Codex", "DeepSeek", "MCP", "agent skills"]
+
+LAYERS = [  # top of the stack first
+    ("agents & ai", CYAN,
+     ["LLM agents", "RAG", "MCP servers", "LangGraph", "LangChain",
+      "Google ADK", "evals", "tool calling"]),
+    ("models", VIOLET,
+     ["OpenAI", "Anthropic", "Gemini", "DeepSeek", "Ollama", "llama.cpp",
+      "Hugging Face", "PyTorch"]),
+    ("frontend", EMERALD,
+     ["Next.js", "React", "TypeScript", "Tailwind CSS", "Electron"]),
+    ("backend & data", AMBER,
+     ["Python", "FastAPI", "Node.js", "PostgreSQL", "Supabase", "Redis",
+      "ChromaDB", "Drizzle"]),
+    ("ship & observe", TEXT_2,
+     ["Docker", "GitHub Actions", "Vercel", "Langfuse", "OpenTelemetry",
+      "pytest", "Vitest", "Playwright"]),
 ]
 
 
 def build_stack():
     w = WIDTH
-    row_h = 34
-    top = 56
-    h = top + row_h * len(STACK) + 12
-    out = [
-        svg_open(w, h),
-        f'<rect x=".5" y=".5" width="{w - 1}" height="{h - 1}" rx="14" '
-        f'fill="{SURFACE}" stroke="{BORDER}"/>',
-        f'<text x="24" y="34" font-family="{MONO}" font-size="12" '
-        f'fill="{MUTED}">// stack</text>',
-    ]
-    for r, (key, color, items) in enumerate(STACK):
-        y = top + r * row_h
-        out.append(
-            f'<circle cx="28" cy="{y + 12}" r="3.5" fill="{color}"/>'
-            f'<text x="40" y="{y + 16}" font-family="{MONO}" font-size="12" '
-            f'fill="{TEXT}">{esc(key)}</text>')
-        x = 150
+    out_body = []
+
+    # ── 1. spec-driven agentic development loop ──
+    y0 = 52
+    out_body.append(
+        f'<text x="24" y="{y0 + 12}" font-family="{MONO}" font-size="12" '
+        f'fill="{MUTED}">// spec-driven agentic development</text>')
+    nodes_y = y0 + 30
+    gap = 22
+    widths = [mono_w(s, 11.5) + 24 for s in LOOP_STEPS]
+    total = sum(widths) + gap * (len(widths) - 1)
+    x = (w - total) / 2
+    centers = []
+    token_at = len(out_body)   # the running token goes under the nodes
+    for i, (step, nw) in enumerate(zip(LOOP_STEPS, widths)):
+        color = CYAN if i == 0 else (EMERALD if i == len(LOOP_STEPS) - 1
+                                    else TEXT)
+        out_body.append(
+            f'<rect x="{x:.1f}" y="{nodes_y}" width="{nw:.1f}" height="28" '
+            f'rx="8" fill="{TERMINAL}" stroke="{BORDER_ACTIVE}"/>'
+            f'<text x="{x + nw / 2:.1f}" y="{nodes_y + 18}" '
+            f'font-family="{MONO}" font-size="11.5" fill="{color}" '
+            f'text-anchor="middle">{esc(step)}</text>')
+        centers.append((x, x + nw))
+        if i < len(LOOP_STEPS) - 1:
+            ax = x + nw + 3
+            out_body.append(
+                f'<path d="M{ax:.1f} {nodes_y + 14} h{gap - 8}" '
+                f'stroke="{BORDER_ACTIVE}" stroke-width="1.5"/>'
+                f'<path d="M{ax + gap - 10:.1f} {nodes_y + 10} l5 4 -5 4" '
+                f'fill="none" stroke="{BORDER_ACTIVE}" stroke-width="1.5"/>')
+        x += nw + gap
+    # feedback arc: review loops back to plan
+    (p0, p1), (r0, r1) = centers[1], centers[4]
+    px, rx = (p0 + p1) / 2, (r0 + r1) / 2
+    arc_y = nodes_y + 28
+    out_body.append(
+        f'<path d="M{rx:.1f} {arc_y} v10 H{px:.1f} v-8" fill="none" '
+        f'stroke="{VIOLET}" stroke-opacity=".6" stroke-dasharray="3 3"/>'
+        f'<path d="M{px - 4:.1f} {arc_y + 6} l4 -5 4 5" fill="none" '
+        f'stroke="{VIOLET}" stroke-opacity=".6"/>'
+        f'<text x="{(px + rx) / 2:.1f}" y="{arc_y + 22}" font-family="{MONO}" '
+        f'font-size="10" fill="{VIOLET}" text-anchor="middle">'
+        f'iterate until the evals pass</text>')
+    # a token running through the loop (hidden for reduced motion)
+    start, end = centers[0][0], centers[-1][1]
+    out_body.insert(token_at,
+        f'<g class="anim"><circle cy="{nodes_y + 14}" r="3" '
+        f'fill="{EMERALD_LIGHT}"><animate attributeName="cx" '
+        f'values="{start:.0f};{end:.0f}" dur="4s" repeatCount="indefinite"/>'
+        f'<animate attributeName="opacity" values="0;1;1;0" '
+        f'keyTimes="0;.08;.92;1" dur="4s" repeatCount="indefinite"/>'
+        f'</circle></g>')
+    # harness chips
+    hy = arc_y + 34
+    label = "harness"
+    chips_w = [mono_w(hn, 11) + 20 for hn in HARNESSES]
+    total = mono_w(label, 11) + 12 + sum(chips_w) + 8 * (len(chips_w) - 1)
+    x = (w - total) / 2
+    out_body.append(f'<text x="{x:.1f}" y="{hy + 15}" font-family="{MONO}" '
+                    f'font-size="11" fill="{MUTED}">{label}</text>')
+    x += mono_w(label, 11) + 12
+    for hn, cw in zip(HARNESSES, chips_w):
+        out_body.append(
+            f'<rect x="{x:.1f}" y="{hy}" width="{cw:.1f}" height="22" '
+            f'rx="11" fill="{CYAN}" fill-opacity=".1" stroke="{CYAN}" '
+            f'stroke-opacity=".45"/>'
+            f'<text x="{x + cw / 2:.1f}" y="{hy + 15}" font-family="{MONO}" '
+            f'font-size="11" fill="{CYAN}" text-anchor="middle">{esc(hn)}'
+            f'</text>')
+        x += cw + 8
+
+    # ── 2. the stack, drawn as stacked slabs ──
+    sy = hy + 48
+    out_body.append(
+        f'<text x="24" y="{sy}" font-family="{MONO}" font-size="12" '
+        f'fill="{MUTED}">// ai engineering + full stack</text>')
+    slab_h, lip, step = 40, 7, 50
+    x0, x1 = 24, w - 24
+    for i, (name, color, items) in enumerate(LAYERS):
+        y = sy + 14 + i * step
+        # top face (a thin skewed lip) makes each layer read as a slab
+        out_body.append(
+            f'<polygon points="{x0 + lip},{y} {x1 + lip},{y} {x1},{y + lip} '
+            f'{x0},{y + lip}" fill="{ELEVATED}" stroke="{BORDER}"/>'
+            f'<polygon points="{x1},{y + lip} {x1 + lip},{y} '
+            f'{x1 + lip},{y + slab_h} {x1},{y + slab_h + lip}" '
+            f'fill="{TERM_BAR}" stroke="{BORDER}"/>'
+            f'<rect x="{x0}" y="{y + lip}" width="{x1 - x0}" '
+            f'height="{slab_h}" fill="{SURFACE}" stroke="{BORDER}"/>'
+            f'<rect x="{x0}" y="{y + lip}" width="3" height="{slab_h}" '
+            f'fill="{color}"/>'
+            f'<text x="{x0 + 16}" y="{y + lip + 25}" font-family="{MONO}" '
+            f'font-size="11.5" font-weight="600" fill="{color}">'
+            f'{esc(name)}</text>')
+        cx = x0 + 150
         for item in items:
-            iw = mono_w(item, 11.5) + 20
-            out.append(
-                f'<rect x="{x:.1f}" y="{y + 1}" width="{iw:.1f}" height="22" '
-                f'rx="6" fill="{TERMINAL}" stroke="{BORDER}"/>'
-                f'<text x="{x + iw / 2:.1f}" y="{y + 16}" '
-                f'font-family="{MONO}" font-size="11.5" fill="{TEXT_2}" '
+            iw = mono_w(item, 10.5) + 16
+            out_body.append(
+                f'<rect x="{cx:.1f}" y="{y + lip + 9}" width="{iw:.1f}" '
+                f'height="22" rx="5" fill="{TERMINAL}" stroke="{BORDER}"/>'
+                f'<text x="{cx + iw / 2:.1f}" y="{y + lip + 24}" '
+                f'font-family="{MONO}" font-size="10.5" fill="{TEXT_2}" '
                 f'text-anchor="middle">{esc(item)}</text>')
-            x += iw + 8
-        if x > w - 20:
-            raise SystemExit(f"stack row '{key}' overflows ({x:.0f}px)")
+            cx += iw + 6
+        if cx > x1 - 6:
+            raise SystemExit(f"stack layer '{name}' overflows ({cx:.0f}px)")
+    h = sy + 14 + len(LAYERS) * step + 22
+    out = [svg_open(w, h), STYLE, *tui_window(w, h, "stack --explain")]
+    out += out_body
     out.append("</svg>")
     write("stack", out)
 
