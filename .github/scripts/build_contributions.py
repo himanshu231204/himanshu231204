@@ -24,9 +24,9 @@ import urllib.request
 from pathlib import Path
 
 from build_terminal_svgs import (
-    BORDER, CYAN, ELEVATED, BORDER_ACTIVE, EMERALD, EMERALD_LIGHT, MONO,
-    MUTED, STYLE, SURFACE, TEXT, TEXT_2, esc, mono_w, sprite, svg_open,
-    tui_window,
+    AMBER, BORDER, CYAN, ELEVATED, BORDER_ACTIVE, EMERALD, EMERALD_LIGHT,
+    MONO, MUTED, STYLE, SURFACE, TERMINAL, TEXT, TEXT_2, esc, mono_w,
+    sprite, svg_open, tui_window,
 )
 
 QUERY = """
@@ -120,6 +120,141 @@ def fmt_date(iso):
     return f"{d.strftime('%b')} {d.day}"
 
 
+def panel(x, y, pw, ph, title):
+    return [
+        f'<rect x="{x + .5:.1f}" y="{y + .5}" width="{pw - 1:.1f}" '
+        f'height="{ph - 1}" rx="10" fill="{SURFACE}" stroke="{BORDER}"/>',
+        f'<text x="{x + 14:.1f}" y="{y + 19}" font-family="{MONO}" '
+        f'font-size="10" fill="{MUTED}">{esc(title)}</text>',
+    ]
+
+
+def odometer(x, y, total):
+    """The year's total as a rolling counter: each digit spins up from 0
+    once when the image loads, then rests on its value."""
+    digits = f"{total:,}"
+    dw, dh, gap = 22, 32, 4
+    out = [f'<defs><clipPath id="odo"><rect x="0" y="0" width="{dw}" '
+           f'height="{dh}" rx="5"/></clipPath></defs>']
+    cx = x
+    for i, ch in enumerate(digits):
+        if ch == ",":
+            out.append(f'<text x="{cx + 1}" y="{y + dh - 6}" font-size="18" '
+                       f'font-weight="700" fill="{MUTED}">,</text>')
+            cx += 8
+            continue
+        d = int(ch)
+        col = "".join(
+            f'<text x="{dw / 2}" y="{n * dh + dh / 2 + 8}" '
+            f'font-family="{MONO}" font-size="22" font-weight="700" '
+            f'fill="{EMERALD_LIGHT}" text-anchor="middle">{n}</text>'
+            for n in range(10))
+        dur = 0.9 + i * 0.18
+        out.append(
+            f'<g transform="translate({cx} {y})">'
+            f'<rect width="{dw}" height="{dh}" rx="5" fill="{TERMINAL}" '
+            f'stroke="{BORDER}"/>'
+            f'<g clip-path="url(#odo)"><g transform="translate(0 {-d * dh})">'
+            f'<animateTransform attributeName="transform" type="translate" '
+            f'values="0 0;0 {-d * dh}" dur="{dur:.2f}s" calcMode="spline" '
+            f'keySplines=".2 .7 .3 1" fill="freeze"/>{col}</g></g>'
+            f'<line x1="1" y1="{dh / 2}" x2="{dw - 1}" y2="{dh / 2}" '
+            f'stroke="{TERMINAL}" stroke-opacity=".7"/></g>')
+        cx += dw + gap
+    return out, cx - x
+
+
+def stats_row(weeks, total, current, longest, best, w, h):
+    gap, ph = 12, 96
+    y = h - ph - 16
+    widths = [236, 0, 252]
+    widths[1] = w - 40 - gap * 2 - widths[0] - widths[2]
+    xs = [20, 20 + widths[0] + gap, 20 + widths[0] + gap + widths[1] + gap]
+    out = []
+
+    # 1. rolling counter
+    out += panel(xs[0], y, widths[0], ph, "// contributions · 12 months")
+    odo, ow = odometer(0, 0, total)
+    out.append(f'<g transform="translate({xs[0] + 14} {y + 32})">'
+               + "".join(odo) + "</g>")
+    out.append(f'<text x="{xs[0] + 14}" y="{y + ph - 12}" '
+               f'font-family="{MONO}" font-size="10" fill="{TEXT_2}">'
+               f'commits, PRs, reviews and issues</text>')
+
+    # 2. streak battery: one cell per day of the best streak
+    x, pw = xs[1], widths[1]
+    out += panel(x, y, pw, ph, "// streak power")
+    best_label = "best " + plural(longest, "day")
+    out.append(
+        f'<text x="{x + pw - 14 - mono_w(best_label, 10):.1f}" y="{y + 19}" '
+        f'font-family="{MONO}" font-size="10" fill="{TEXT_2}" '
+        f'xml:space="preserve">best <tspan fill="{CYAN}">'
+        f'{plural(longest, "day")}</tspan></text>')
+    bx, by, bw, bh = x + 14, y + 32, pw - 40, 30
+    cells = max(1, min(longest, 40))
+    filled = 0 if not longest else round(cells * min(current, longest) / longest)
+    if current and not filled:
+        filled = 1
+    out.append(
+        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="6" '
+        f'fill="{TERMINAL}" stroke="{BORDER_ACTIVE}"/>'
+        f'<rect x="{bx + bw + 2}" y="{by + 9}" width="5" height="{bh - 18}" '
+        f'rx="1.5" fill="{BORDER_ACTIVE}"/>')
+    inner = bw - 8
+    cw = inner / cells
+    for i in range(cells):
+        on = i < filled
+        color = EMERALD_LIGHT if i == filled - 1 else EMERALD
+        cls = ' class="pulse"' if on and i == filled - 1 else ""
+        out.append(
+            f'<rect{cls} x="{bx + 4 + i * cw + .6:.1f}" y="{by + 4}" '
+            f'width="{max(cw - 1.2, 1):.1f}" height="{bh - 8}" rx="1.5" '
+            f'fill="{color if on else ELEVATED}"/>')
+    # lightning bolt over the battery
+    lx, ly = bx + bw / 2, by + bh / 2
+    out.append(
+        f'<path d="M{lx + 2} {ly - 10} l-8 11 h6 l-2 9 8 -11 h-6z" '
+        f'fill="{TEXT}" stroke="{TERMINAL}" stroke-width="1.5" '
+        f'stroke-linejoin="round" opacity=".9"/>')
+    out.append(
+        f'<text x="{bx}" y="{y + ph - 12}" font-family="{MONO}" '
+        f'font-size="10" fill="{TEXT_2}" xml:space="preserve">'
+        f'<tspan fill="{EMERALD_LIGHT}" font-size="12" font-weight="700">'
+        f'{plural(current, "day")}</tspan> current streak</text>')
+
+    # 3. the year as a wave of weekly totals, best day marked
+    x, pw = xs[2], widths[2]
+    out += panel(x, y, pw, ph, "// the year in one line")
+    sums = [sum(n for _, n, _ in wk) for wk in weeks]
+    peak_week = next(i for i, wk in enumerate(weeks)
+                     if any(d == best[0] for d, _, _ in wk))
+    gx, gy, gw, gh = x + 14, y + 30, pw - 28, 36
+    top = max(sums) or 1
+    pts = [(gx + i * gw / max(len(sums) - 1, 1), gy + gh - gh * v / top)
+           for i, v in enumerate(sums)]
+    line = " ".join(f"{px:.1f},{py:.1f}" for px, py in pts)
+    out.append(
+        f'<defs><linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="{EMERALD}" stop-opacity=".35"/>'
+        f'<stop offset="1" stop-color="{EMERALD}" stop-opacity="0"/>'
+        f'</linearGradient></defs>'
+        f'<polygon points="{gx},{gy + gh} {line} {gx + gw},{gy + gh}" '
+        f'fill="url(#wave)"/>'
+        f'<polyline points="{line}" fill="none" stroke="{EMERALD}" '
+        f'stroke-width="1.6" stroke-linejoin="round"/>')
+    px, py = pts[peak_week]
+    out.append(
+        f'<circle class="pulse" cx="{px:.1f}" cy="{py:.1f}" r="7" '
+        f'fill="{AMBER}" opacity=".25"/>'
+        f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.5" fill="{AMBER}"/>')
+    out.append(
+        f'<text x="{gx}" y="{y + ph - 12}" font-family="{MONO}" '
+        f'font-size="10" fill="{TEXT_2}" xml:space="preserve">best day '
+        f'<tspan fill="{AMBER}" font-size="12" font-weight="700">'
+        f'{best[1]}</tspan> on {fmt_date(best[0])}</text>')
+    return out
+
+
 def build(weeks, total, updated):
     days = [d for w in weeks for d in w]
     current, longest = streaks(days)
@@ -127,7 +262,7 @@ def build(weeks, total, updated):
     n_weeks = len(weeks)
     grid_w = n_weeks * STEP - GAP
     w = 840
-    h = 348
+    h = 372
 
     out = [svg_open(w, h), STYLE,
            f'<defs><linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">'
@@ -228,25 +363,7 @@ def build(weeks, total, updated):
                f'font-family="{MONO}" font-size="9.5" fill="{MUTED}">more'
                f'</text>')
 
-    # metric tiles
-    tiles = [
-        (f"{total:,}", "contributions · last year", EMERALD),
-        (plural(current, "day"), "current streak", EMERALD_LIGHT),
-        (plural(longest, "day"), "longest streak", CYAN),
-        (f"{best[1]}", f"best day · {fmt_date(best[0])}", TEXT),
-    ]
-    gap = 12
-    tw = (w - 40 - gap * 3) / 4
-    ty = h - 76
-    for i, (value, label, color) in enumerate(tiles):
-        x = 20 + i * (tw + gap)
-        out.append(
-            f'<rect x="{x + .5:.1f}" y="{ty + .5}" width="{tw - 1:.1f}" '
-            f'height="58" rx="10" fill="{SURFACE}" stroke="{BORDER}"/>'
-            f'<text x="{x + 16:.1f}" y="{ty + 28}" font-size="20" '
-            f'font-weight="700" fill="{color}">{esc(value)}</text>'
-            f'<text x="{x + 16:.1f}" y="{ty + 46}" font-family="{MONO}" '
-            f'font-size="10.5" fill="{TEXT_2}">{esc(label)}</text>')
+    out += stats_row(weeks, total, current, longest, best, w, h)
     out.append("</svg>")
     return "\n".join(out) + "\n"
 
