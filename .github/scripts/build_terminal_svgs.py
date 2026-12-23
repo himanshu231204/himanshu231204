@@ -977,6 +977,78 @@ def build_oss(name, org, repo, role, color, work, commits):
     write(name, out)
 
 
+# ------------------------------------------------------------------- keys ---
+# Social links as mechanical keycaps, one SVG per key so each one links.
+# The keys press themselves in turn, like someone typing across the row.
+KEY_H = 88
+KEY_W = 160
+TYPE_LOOP = 7.2      # seconds for one pass of typing across all keys
+
+KEYS = [  # file, glyph, label, call to action, colour, wide
+    ("key-linkedin", "in", "linkedin", "connect", CYAN, False),
+    ("key-x", "X", "x", "follow", TEXT, False),
+    ("key-youtube", "▶", "youtube", "watch", AMBER, False),
+    ("key-devto", "DEV", "dev.to", "read", TEXT, False),
+    ("key-newsletter", "BB", "brief", "subscribe", VIOLET, False),
+    ("key-gumroad", "$", "gumroad", "notes", AMBER, False),
+    ("key-pypi", "py", "pypi", "packages", CYAN, False),
+    ("key-email", "@", "email", "say hi", EMERALD, False),
+    ("key-bityodha", "↵", "bityodha.in", "projects · writing · bitbot",
+     EMERALD, True),
+]
+
+
+def build_key(i, name, glyph, label, handle, color, wide):
+    w = KEY_W * 2 + 10 if wide else KEY_W
+    h = KEY_H
+    delay = i * TYPE_LOOP / (len(KEYS) + 2)
+    css = (
+        "<style>"
+        f".cap{{animation:press {TYPE_LOOP}s ease-in-out infinite;"
+        f"animation-delay:{delay:.2f}s}}"
+        "@keyframes press{0%,6%,100%{transform:translateY(0)}"
+        "2%{transform:translateY(4px)}}"
+        f".lit{{animation:lit {TYPE_LOOP}s ease-in-out infinite;"
+        f"animation-delay:{delay:.2f}s;opacity:.0}}"
+        "@keyframes lit{0%,100%{opacity:0}2%{opacity:1}12%{opacity:0}}"
+        "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+        "</style>")
+    out = [
+        svg_open(w, h), css,
+        f'<defs><linearGradient id="top" x1="0" y1="0" x2="0" y2="1">'
+        f'<stop offset="0" stop-color="#26262b"/>'
+        f'<stop offset="1" stop-color="{ELEVATED}"/></linearGradient>'
+        f'<radialGradient id="glow"><stop offset="0" stop-color="{color}" '
+        f'stop-opacity=".45"/><stop offset="1" stop-color="{color}" '
+        f'stop-opacity="0"/></radialGradient></defs>',
+        # key well and the cap's skirt
+        f'<rect x="2" y="6" width="{w - 4}" height="{h - 8}" rx="12" '
+        f'fill="{TERM_BAR}" stroke="{BORDER}"/>',
+        f'<ellipse class="lit" cx="{w / 2}" cy="{h / 2 + 4}" rx="{w / 2}" '
+        f'ry="{h / 2}" fill="url(#glow)"/>',
+        f'<g class="cap">'
+        f'<rect x="6" y="4" width="{w - 12}" height="{h - 14}" rx="10" '
+        f'fill="{SURFACE}" stroke="{BORDER_ACTIVE}"/>'
+        f'<rect x="12" y="7" width="{w - 24}" height="{h - 26}" rx="8" '
+        f'fill="url(#top)" stroke="{BORDER}"/>'
+        f'<rect x="12" y="{h - 22}" width="{w - 24}" height="3" rx="1.5" '
+        f'fill="{color}" opacity=".55"/>'
+        f'<text x="24" y="38" font-family="{MONO}" font-size="20" '
+        f'font-weight="700" fill="{color}">{esc(glyph)}</text>'
+        f'<text x="{w - 22}" y="30" font-family="{MONO}" font-size="12" '
+        f'font-weight="600" fill="{TEXT}" text-anchor="end">{esc(label)}'
+        f'</text>'
+        f'<text x="{w - 22}" y="50" font-family="{MONO}" font-size="9.5" '
+        f'fill="{MUTED}" text-anchor="end">{esc(handle)}</text>'
+        f'</g>',
+    ]
+    if 24 + mono_w(glyph, 20) + 10 > w - 22 - max(mono_w(label, 12),
+                                                  mono_w(handle, 9.5)):
+        raise SystemExit(f"key {name}: legends collide")
+    out.append("</svg>")
+    write(name, out)
+
+
 # ------------------------------------------------------------------ stack ---
 # The agentic loop drawn on top, then the stack as physical layers.
 LOOP_STEPS = ["spec.md", "plan", "agents build", "evals", "review", "ship"]
@@ -1151,5 +1223,7 @@ if __name__ == "__main__":
         build_doc(*doc)
     for item in OSS:
         build_oss(*item)
+    for i, key in enumerate(KEYS):
+        build_key(i, *key)
     build_stack()
     build_status()

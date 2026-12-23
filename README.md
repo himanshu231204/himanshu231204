@@ -3,15 +3,18 @@
 </a>
 
 <p align="center">
-  <a href="https://bityodha.in"><img src="https://img.shields.io/badge/bityodha.in-121215?style=flat-square&logo=googlechrome&logoColor=10b981" alt="bityodha.in" /></a>
-  <a href="https://www.linkedin.com/in/himanshu231204/"><img src="https://img.shields.io/badge/linkedin-121215?style=flat-square&logo=linkedin&logoColor=06b6d4" alt="LinkedIn" /></a>
-  <a href="https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/"><img src="https://img.shields.io/badge/builder's_brief-121215?style=flat-square&logo=substack&logoColor=8b5cf6" alt="Builder's Brief newsletter" /></a>
-  <a href="https://x.com/himanshu231204"><img src="https://img.shields.io/badge/x-121215?style=flat-square&logo=x&logoColor=f4f4f5" alt="X" /></a>
-  <a href="https://dev.to/himanshu231204"><img src="https://img.shields.io/badge/dev.to-121215?style=flat-square&logo=devdotto&logoColor=f4f4f5" alt="DEV" /></a>
-  <a href="https://www.youtube.com/channel/UCx9ZIibgks2SXqO1lxINEHA"><img src="https://img.shields.io/badge/youtube-121215?style=flat-square&logo=youtube&logoColor=f59e0b" alt="YouTube" /></a>
-  <a href="https://himanshu231204.gumroad.com"><img src="https://img.shields.io/badge/gumroad-121215?style=flat-square&logo=gumroad&logoColor=f59e0b" alt="Gumroad store" /></a>
-  <a href="https://pypi.org/user/himanshu231204/"><img src="https://img.shields.io/badge/pypi-121215?style=flat-square&logo=pypi&logoColor=06b6d4" alt="PyPI" /></a>
-  <a href="mailto:himanshu231204@gmail.com"><img src="https://img.shields.io/badge/email-121215?style=flat-square&logo=gmail&logoColor=10b981" alt="Email" /></a>
+  <a href="https://www.linkedin.com/in/himanshu231204/"><img src="assets/key-linkedin.svg" width="19%" alt="LinkedIn" /></a>
+  <a href="https://x.com/himanshu231204"><img src="assets/key-x.svg" width="19%" alt="X" /></a>
+  <a href="https://www.youtube.com/channel/UCx9ZIibgks2SXqO1lxINEHA"><img src="assets/key-youtube.svg" width="19%" alt="YouTube" /></a>
+  <a href="https://dev.to/himanshu231204"><img src="assets/key-devto.svg" width="19%" alt="DEV" /></a>
+  <a href="https://www.linkedin.com/newsletters/builder-s-brief-7458964188225249280/"><img src="assets/key-newsletter.svg" width="19%" alt="Builder's Brief newsletter" /></a>
+</p>
+
+<p align="center">
+  <a href="https://himanshu231204.gumroad.com"><img src="assets/key-gumroad.svg" width="19%" alt="Gumroad store" /></a>
+  <a href="https://pypi.org/user/himanshu231204/"><img src="assets/key-pypi.svg" width="19%" alt="PyPI" /></a>
+  <a href="mailto:himanshu231204@gmail.com"><img src="assets/key-email.svg" width="19%" alt="Email" /></a>
+  <a href="https://bityodha.in"><img src="assets/key-bityodha.svg" width="39%" alt="bityodha.in" /></a>
 </p>
 
 <img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-an-AI-app: it runs through the AI engineering lifecycle (data, spec, code, test, eval, deploy), jumping dirty data, a vague spec, a merge conflict, a flaky test, a hallucination and a 429. Each stage lights up as it clears and a terminal shows the stage's command, ending on: data to deploy, AI app shipped." />
