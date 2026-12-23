@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="840" height="132" viewBox="0 0 840 132" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<style>.blink{animation:b 1.06s steps(1) infinite}@keyframes b{50%{opacity:0}}.pulse{animation:p 2.4s ease-in-out infinite}@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}.bob{animation:bob 3.2s ease-in-out infinite}@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}.glow{animation:g 2.4s ease-in-out infinite}@keyframes g{0%,100%{opacity:.35}50%{opacity:.95}}.eyes{animation:e 4.6s steps(1) infinite}@keyframes e{0%{opacity:0}92%{opacity:1}96%{opacity:0}}.still{display:none}@media (prefers-reduced-motion:reduce){*{animation:none!important}.anim{display:none!important}.still{display:inline!important}.lit{opacity:1!important}}</style>
+<rect x=".5" y=".5" width="839" height="131" rx="14" fill="#0c0c0f" stroke="#27272a"/>
+<path d="M1 14a13 13 0 0 1 13-13h812a13 13 0 0 1 13 13v22H1z" fill="#070709"/>
+<line x1="1" y1="36.5" x2="839" y2="36.5" stroke="#27272a"/>
+<text x="20" y="23" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" fill="#a1a1aa" xml:space="preserve"><tspan fill="#10b981">❯ </tspan>git log -1 — bitbot</text>
+<text x="22" y="64" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#10b981">$ </tspan><tspan fill="#f4f4f5">git log -1 --oneline</tspan></text>
+<style>.cover{transform:translateX(514px);animation:type 9s steps(67) infinite}@keyframes type{0%{transform:translateX(0)}35%,100%{transform:translateX(514px)}}@media (prefers-reduced-motion:reduce){.cover{animation:none}}</style>
+<text x="22" y="88" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#f59e0b">aceb399</tspan><tspan fill="#f4f4f5"> docs(examples): show how to view the legal benchmark scores</tspan></text>
+<rect class="cover" x="20" y="74" width="516" height="20" fill="#0c0c0f"/>
+<text x="22" y="112" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" fill="#71717a">→ OpenAgentHQ/openagent-eval · 12 h ago</text>
+</svg>
