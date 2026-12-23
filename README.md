@@ -62,14 +62,7 @@
 
 ### `// activity`
 
-<p align="center">
-  <img src="https://streak-stats.demolab.com/?user=himanshu231204&hide_border=true&background=121215&ring=10B981&fire=F59E0B&currStreakNum=F4F4F5&sideNums=F4F4F5&currStreakLabel=10B981&sideLabels=A1A1AA&dates=71717A&stroke=27272A" width="100%" alt="GitHub contribution streak" />
-</p>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/bityodha-snake.svg" />
-  <img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/github-contribution-grid-snake.svg" width="100%" alt="A snake eating the contribution graph" />
-</picture>
+<img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/contributions.svg" width="100%" alt="BitBot scans the last year of contributions: the graph lights up week by week, with the year's total, current streak, longest streak and best day underneath. Updated daily." />
 
 <img src="assets/status.svg" width="100%" alt="echo $STATUS: open to collaborating on agent infrastructure, LLM evals and devtools. New contributors are welcome at OpenAgentHQ." />
 
