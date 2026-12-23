@@ -2,7 +2,7 @@ name: Live profile cards
 
 # Redraws everything the profile reads from the output branch: the
 # contribution scan, BitBot's mood and day or night scene, the last-shipped
-# terminal, the newest DEV article and Short, and the tic-tac-toe board.
+# terminal, and the newest DEV article and Short.
 on:
   schedule:
     - cron: "17 * * * *"
@@ -15,7 +15,6 @@ on:
       - .github/scripts/**
       - .github/workflows/profile-live.yml
 
-# tictactoe.yml writes to the same branch, so the two never run at once
 concurrency:
   group: profile-output
   cancel-in-progress: false
@@ -43,8 +42,7 @@ jobs:
             --user "${{ github.repository_owner }}" \
             --out out/contributions.svg
           python3 .github/scripts/build_live.py --out out
-          python3 .github/scripts/tictactoe.py draw \
-            --state out/ttt.json --out out
+          rm -f out/ttt*.svg out/ttt.json
 
       - name: Publish to the output branch
         working-directory: out
