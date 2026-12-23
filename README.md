@@ -52,30 +52,12 @@
 | [**prompt-engineering-mastery**](https://github.com/himanshu231204/prompt-engineering-mastery) | 7 modules: reasoning, RAG, security, evaluation |
 | [**ml-mastery**](https://github.com/himanshu231204/ml-mastery) · [**dl-mastery**](https://github.com/himanshu231204/dl-mastery) · [**PyTorch-Mastery**](https://github.com/himanshu231204/PyTorch-Mastery) | Math-first ML and deep learning, from derivations to code |
 
-### `// open source · langchain`
+### `// open source`
 
-8 merged pull requests across [langchain-ai/openwiki](https://github.com/langchain-ai/openwiki) and [langchain-ai/deepagents](https://github.com/langchain-ai/deepagents), with 3 more in review.
-
-| | Pull request | Repository |
-|---|---|---|
-| ✅ | [Show manual update guidance on Windows](https://github.com/langchain-ai/deepagents/pull/8071) | deepagents |
-| ✅ | [Allow a leading `@` in model ids for Cloudflare Workers AI](https://github.com/langchain-ai/openwiki/pull/318) | openwiki |
-| ✅ | [Handle `export`-prefixed lines in env file parsing](https://github.com/langchain-ai/openwiki/pull/250) | openwiki |
-| ✅ | [Escape carriage returns in env value formatting and parsing](https://github.com/langchain-ai/openwiki/pull/248) | openwiki |
-| ✅ | [Only exit on `/exit` with the slash prefix](https://github.com/langchain-ai/openwiki/pull/247) | openwiki |
-| ✅ | [Cover cron target parsing and rejection of source instance targets](https://github.com/langchain-ai/openwiki/pull/246) | openwiki |
-| ✅ | [Add `OPENAI_COMPATIBLE_API_KEY` to secret redaction](https://github.com/langchain-ai/openwiki/pull/245) | openwiki |
-| ✅ | [Use `clampLimit` for `maxFieldChars` consistency](https://github.com/langchain-ai/openwiki/pull/207) | openwiki |
-| 🟡 | [Per-connector schedules: targeted cron pause, resume and delete](https://github.com/langchain-ai/openwiki/pull/438) | openwiki |
-| 🟡 | [Catch tool errors in `wrapToolCall` middleware to prevent crashes](https://github.com/langchain-ai/openwiki/pull/437) | openwiki |
-| 🟡 | [ClickUp connector as a knowledge source](https://github.com/langchain-ai/openwiki/pull/317) | openwiki |
-
-<sub>✅ merged · 🟡 in review</sub>
-
-### `// open source · more`
-
-| Repository | Contributions |
+| Repository | My work |
 |---|---|
+| [langchain-ai/openwiki](https://github.com/langchain-ai/openwiki) | Env parsing, secret redaction, CLI and model-id fixes |
+| [langchain-ai/deepagents](https://github.com/langchain-ai/deepagents) | Windows update guidance |
 | [OpenAgentHQ/openagent-eval](https://github.com/OpenAgentHQ/openagent-eval) | Maintainer: reviews, tests and releases with 30+ contributors |
 | [OpenAgentHQ/modeldock](https://github.com/OpenAgentHQ/modeldock) | LM Studio runtime adapter, CI/CD fixes |
 
