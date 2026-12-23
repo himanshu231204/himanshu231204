@@ -300,11 +300,13 @@ def build_focus():
 
 
 # ------------------------------------------------------------------- game ---
-# "ship it": BitBot runs a release, jumps the bugs, collects passing tests and
-# ships. One loop is LOOP seconds; every animation shares that duration, so
-# the jumps stay in step with the obstacles forever.
-LOOP = 12.0
-GROUND = 244
+# "ship an AI app": BitBot runs the whole AI engineering lifecycle. Each stage
+# throws its classic problem in the way; BitBot jumps it, grabs the stage's
+# check, the lifecycle bar lights up and the terminal prints the stage's
+# command. One loop is LOOP seconds and every animation shares it, so the
+# jumps stay in step with the obstacles forever.
+LOOP = 16.0
+GROUND = 262
 BOT_X = 104                  # left edge of the 69x96 sprite
 BOT_W, BOT_H = 69, 96
 BOT_CX = BOT_X + BOT_W / 2
@@ -313,13 +315,32 @@ TRAVEL = 4.0                 # seconds to cross the field
 SPEED = (SPAWN_X - EXIT_X) / TRAVEL
 JUMP = 74                    # jump height in px
 AIR = 0.76                   # seconds in the air
+GAME_H = 304
 
-OBSTACLES = [  # spawn time, label, colour
-    (0.4, "bug", AMBER),
-    (2.2, "429", VIOLET),
-    (4.1, "flaky test", AMBER),
-    (5.8, "null", CYAN),
+# stage, its classic problem (the obstacle), colour, command, result
+STAGES = [
+    ("data", "dirty data", AMBER,
+     "python ingest.py --chunk 512", "chunks embedded"),
+    ("spec", "vague spec", VIOLET,
+     'claude "plan this from spec.md"', "tasks planned"),
+    ("code", "merge conflict", AMBER,
+     'git commit -m "feat: rag agent"', "committed"),
+    ("test", "flaky test", CYAN,
+     "pytest -q", "all tests passed"),
+    ("eval", "hallucination", VIOLET,
+     "openagent-eval run --suite rag", "evals passed"),
+    ("deploy", "429", AMBER,
+     "docker push && vercel deploy", "live in prod"),
 ]
+SPAWN_EVERY = 1.9
+FIRST_SPAWN = 0.4
+
+CODE_GLYPHS = ["def", "{ }", "</>", "=>", "import", "async", "λ", "[ ]",
+               "0101", "#", "fn()", "await", "::", "yield", "->", "@tool"]
+
+
+def spawn_at(i):
+    return FIRST_SPAWN + i * SPAWN_EVERY
 
 
 def arrival(spawn):
@@ -329,6 +350,19 @@ def arrival(spawn):
 
 def kt(t):
     return f"{max(0.0, min(1.0, t / LOOP)):.4f}"
+
+
+def window(start, end, base=0):
+    """Discrete opacity animation: visible between start and end."""
+    if start <= 0:
+        vals, times = "1;0", f"0;{kt(end)}"
+    elif end >= LOOP:
+        vals, times = "0;1", f"0;{kt(start)}"
+    else:
+        vals, times = "0;1;0", f"0;{kt(start)};{kt(end)}"
+    return (f'<animate attributeName="opacity" values="{vals}" '
+            f'keyTimes="{times}" calcMode="discrete" dur="{LOOP}s" '
+            f'repeatCount="indefinite"/>')
 
 
 def bug_sprite(color):
@@ -348,8 +382,53 @@ def bug_sprite(color):
     )
 
 
+def lifecycle_bar(w, lit_from):
+    """The stage pills along the top. `lit_from` gives, per stage, the time
+    it lights up (None: always lit, for the still scene)."""
+    out = [f'<text x="22" y="66" font-family="{MONO}" font-size="10.5" '
+           f'fill="{MUTED}">ai lifecycle</text>']
+    x = 22 + mono_w("ai lifecycle", 10.5) + 14
+    for i, (stage, *_rest) in enumerate(STAGES):
+        pw = mono_w("✓ " + stage, 10.5) + 18
+        out.append(
+            f'<rect x="{x:.1f}" y="52" width="{pw:.1f}" height="20" rx="10" '
+            f'fill="{TERMINAL}" stroke="{BORDER_ACTIVE}"/>'
+            f'<text x="{x + pw / 2:.1f}" y="66" font-family="{MONO}" '
+            f'font-size="10.5" fill="{MUTED}" text-anchor="middle">{stage}'
+            f'</text>')
+        t = lit_from[i]
+        anim = "" if t is None else window(t, LOOP)
+        out.append(
+            f'<g opacity="{1 if t is None else 0}">{anim}'
+            f'<rect x="{x:.1f}" y="52" width="{pw:.1f}" height="20" rx="10" '
+            f'fill="{TERMINAL}"/>'
+            f'<rect x="{x:.1f}" y="52" width="{pw:.1f}" height="20" rx="10" '
+            f'fill="{EMERALD}" fill-opacity=".16" stroke="{EMERALD}"/>'
+            f'<text x="{x + pw / 2:.1f}" y="66" font-family="{MONO}" '
+            f'font-size="10.5" fill="{EMERALD_LIGHT}" text-anchor="middle">'
+            f'✓ {stage}</text></g>')
+        x += pw
+        if i < len(STAGES) - 1:
+            out.append(f'<text x="{x + 5:.1f}" y="66" font-family="{MONO}" '
+                       f'font-size="10" fill="{BORDER_ACTIVE}">→</text>')
+            x += 18
+    return out
+
+
+def terminal_box(w):
+    """Box for the per-stage command log, top right."""
+    bx, by, bw, bh = w - 22 - 300, 86, 300, 56
+    return bx, by, bw, bh, (
+        f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="8" '
+        f'fill="{TERM_BAR}" stroke="{BORDER}"/>'
+        f'<text x="{bx + 12}" y="{by + 15}" font-family="{MONO}" '
+        f'font-size="9" fill="{MUTED}">bitbot@lab:~</text>')
+
+
 def build_game():
-    w, h = WIDTH, 286
+    w, h = WIDTH, GAME_H
+    spawns = [spawn_at(i) for i in range(len(STAGES))]
+    arrivals = [arrival(s) for s in spawns]
     out = [
         svg_open(w, h),
         STYLE,
@@ -358,16 +437,32 @@ def build_game():
         f'<radialGradient id="halo"><stop offset="0" stop-color="{EMERALD}" '
         f'stop-opacity=".22"/><stop offset="1" stop-color="{EMERALD}" '
         f'stop-opacity="0"/></radialGradient></defs>',
-        *tui_window(w, h, "bitbot --play ship-it", ("live", EMERALD)),
+        *tui_window(w, h, "bitbot --play ship-an-ai-app", ("live", EMERALD)),
         f'<g clip-path="url(#field)"><rect y="37" width="{w}" '
         f'height="{h - 37}" fill="url(#dots)"/>',
     ]
-
-    # ground and scrolling lane markers
     out.append(f'<line x1="0" y1="{GROUND + .5}" x2="{w}" '
                f'y2="{GROUND + .5}" stroke="{BORDER_ACTIVE}"/>')
     still = build_game_still(w)
     out.append('<g class="anim">')
+
+    # drifting code in the background (parallax: slower than the lane)
+    import random
+    rnd = random.Random(42)
+    glyphs = []
+    for copy in (0, w):
+        for k in range(14):
+            gx = copy + k * (w / 14) + rnd.uniform(-12, 12)
+            gy = rnd.uniform(156, 236)
+            g = CODE_GLYPHS[(k * 5 + (copy > 0) * 3) % len(CODE_GLYPHS)]
+            glyphs.append(f'<text x="{gx:.0f}" y="{gy:.0f}" '
+                          f'font-family="{MONO}" font-size="12" '
+                          f'fill="{MUTED}" opacity=".22">{esc(g)}</text>')
+    out.append(f'<g>{"".join(glyphs)}<animateTransform '
+               f'attributeName="transform" type="translate" from="0 0" '
+               f'to="-{w} 0" dur="24s" repeatCount="indefinite"/></g>')
+
+    # scrolling lane markers
     dash_period = 48
     marks = "".join(
         f'<rect x="{x}" y="{GROUND + 12}" width="20" height="2" rx="1" '
@@ -377,34 +472,33 @@ def build_game():
         f'type="translate" from="0 0" to="-{dash_period} 0" '
         f'dur="{dash_period / SPEED:.3f}s" repeatCount="indefinite"/></g>')
 
-    # HUD
-    out.append(f'<text x="22" y="64" font-family="{MONO}" font-size="11" '
-               f'fill="{MUTED}">release <tspan fill="{TEXT}">v1.0</tspan>'
-               f'  ·  dodge bugs, collect passing tests</text>')
-    arrivals = [arrival(s) for s, _, _ in OBSTACLES]
-    n = len(OBSTACLES)
-    for i in range(n + 1):
-        start = 0 if i == 0 else arrivals[i - 1]
-        end = arrivals[i] if i < n else LOOP
-        done = i == n
-        label = f"tests {i}/{n}"
-        color = EMERALD if done else TEXT
-        vals, times = ("1;0", f"0;{kt(end)}") if i == 0 else (
-            ("0;1", f"0;{kt(start)}") if done else
-            ("0;1;0", f"0;{kt(start)};{kt(end)}"))
-        hud_x = w - 22 - mono_w("passing " + label, 11)
-        out.append(
-            f'<text x="{hud_x:.1f}" y="64" font-family="{MONO}" font-size="11" '
-            f'fill="{color}" opacity="{1 if i == 0 else 0}" '
-            f'xml:space="preserve"><tspan fill="{MUTED}">passing </tspan>{label}'
-            f'<animate attributeName="opacity" values="{vals}" '
-            f'keyTimes="{times}" calcMode="discrete" dur="{LOOP}s" '
-            f'repeatCount="indefinite"/></text>')
+    # lifecycle bar: each stage lights up when BitBot clears it
+    out += lifecycle_bar(w, arrivals)
 
-    # obstacles, each carrying a passing-test token above it
-    for (spawn, label, color), arr in zip(OBSTACLES, arrivals):
+    # terminal: the current stage's command, then its result on clearing
+    bx, by, bw, bh, box = terminal_box(w)
+    out.append(box)
+    for i, (stage, _, _, cmd, result) in enumerate(STAGES):
+        start = 0 if i == 0 else arrivals[i - 1] + 0.9
+        end = arrivals[i] + 0.9 if i < len(STAGES) - 1 else LOOP
+        line = f"$ {cmd}"
+        if mono_w(line, 10.5) > bw - 24:
+            raise SystemExit(f"terminal line too long: {line}")
+        out.append(
+            f'<g opacity="{1 if i == 0 else 0}">{window(start, end)}'
+            f'<text x="{bx + 12}" y="{by + 32}" font-family="{MONO}" '
+            f'font-size="10.5" fill="{TEXT}" xml:space="preserve">'
+            f'<tspan fill="{EMERALD}">$ </tspan>{esc(cmd)}</text>'
+            f'<g opacity="0">{window(arrivals[i], end)}'
+            f'<text x="{bx + 12}" y="{by + 47}" font-family="{MONO}" '
+            f'font-size="10.5" fill="{EMERALD_LIGHT}">✓ {esc(result)}</text>'
+            f'</g></g>')
+
+    # obstacles, each carrying the stage's check above it
+    for (stage, problem, color, _, _), spawn, arr in zip(
+            STAGES, spawns, arrivals):
         exit_t = spawn + TRAVEL
-        lw = mono_w(label, 10.5) + 14
+        lw = mono_w(problem, 10.5) + 14
         token_y = GROUND - 24 - JUMP + 8
         out.append(
             f'<g transform="translate({SPAWN_X} 0)">'
@@ -418,7 +512,7 @@ def build_game():
             f'height="17" rx="4" fill="{color}" fill-opacity=".1" '
             f'stroke="{color}" stroke-opacity=".45"/>'
             f'<text y="{GROUND - 46}" font-family="{MONO}" font-size="10.5" '
-            f'fill="{color}" text-anchor="middle">{esc(label)}</text>'
+            f'fill="{color}" text-anchor="middle">{esc(problem)}</text>'
             f'<g opacity="1"><animate attributeName="opacity" values="1;0;1" '
             f'keyTimes="0;{kt(arr - 0.05)};{kt(exit_t)}" calcMode="discrete" '
             f'dur="{LOOP}s" repeatCount="indefinite"/>'
@@ -427,10 +521,10 @@ def build_game():
             f'<path d="M-4.5 {token_y} l3 3.2 6-6.4" stroke="{EMERALD_LIGHT}" '
             f'stroke-width="2" fill="none" stroke-linecap="round" '
             f'stroke-linejoin="round"/></g></g>')
-        # "+1 passing" floats up where the token was collected
         out.append(
-            f'<text x="{BOT_X + BOT_W + 8}" y="{token_y - 14}" font-family="{MONO}" '
-            f'font-size="11" fill="{EMERALD}" opacity="0">+1 passing'
+            f'<text x="{BOT_X + BOT_W + 8}" y="{token_y - 14}" '
+            f'font-family="{MONO}" font-size="11" fill="{EMERALD}" '
+            f'opacity="0">+ {esc(stage)}'
             f'<animate attributeName="opacity" values="0;0;1;0;0" '
             f'keyTimes="0;{kt(arr - .05)};{kt(arr + .05)};{kt(arr + .9)};1" '
             f'dur="{LOOP}s" repeatCount="indefinite"/>'
@@ -439,11 +533,10 @@ def build_game():
             f'{kt(arr + .9)};1" dur="{LOOP}s" repeatCount="indefinite"/>'
             f'</text>')
 
-    # BitBot: jumps over every obstacle, bobs while running
+    # BitBot: jumps every obstacle, bobs while running
     keys, vals, splines = ["0"], ["0 0"], []
     for arr in arrivals:
-        up, top, down = arr - AIR / 2, arr, arr + AIR / 2
-        keys += [kt(up), kt(top), kt(down)]
+        keys += [kt(arr - AIR / 2), kt(arr), kt(arr + AIR / 2)]
         vals += ["0 0", f"0 -{JUMP}", "0 0"]
         splines += ["0 0 1 1", ".2 .7 .4 1", ".6 0 .8 .3"]
     keys.append("1")
@@ -464,63 +557,60 @@ def build_game():
         f'height="{BOT_H}" href="{sprite("bitbot-96.png")}"/></g></g>')
 
     # opening line and the closing toast
-    say = "let's ship it!"
+    say = "let's ship an AI app!"
     sw = mono_w(say, 11.5) + 20
     sx, sy = BOT_X + BOT_W - 6, GROUND - BOT_H - 22
     out.append(
-        f'<g opacity="1"><animate attributeName="opacity" values="1;0;1" '
-        f'keyTimes="0;{kt(1.7)};{kt(LOOP - .01)}" calcMode="discrete" '
-        f'dur="{LOOP}s" repeatCount="indefinite"/>'
+        f'<g opacity="1">{window(0, 1.7)}'
         f'<rect x="{sx}" y="{sy}" width="{sw:.1f}" height="24" rx="7" '
         f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>'
         f'<text x="{sx + 10}" y="{sy + 16}" font-family="{MONO}" '
         f'font-size="11.5" fill="{TEXT}">{esc(say)}</text></g>')
     toast_at = arrivals[-1] + 0.9
-    toast = "✓ all tests passing · v1.0 shipped"
-    tw = mono_w(toast, 13) + 36
-    tx, ty = (w - tw) / 2, 112
-    out.append(
-        f'<g opacity="0"><animate attributeName="opacity" '
-        f'values="0;0;1;1" keyTimes="0;{kt(toast_at)};{kt(toast_at + .25)};1"'
-        f' dur="{LOOP}s" repeatCount="indefinite"/>'
-        f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="36" rx="10" '
-        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
-        f'stroke-opacity=".5"/>'
-        f'<text x="{w / 2}" y="{ty + 23}" font-family="{MONO}" '
-        f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
-        f'text-anchor="middle">{esc(toast)}</text></g>')
+    out.append(f'<g opacity="0"><animate attributeName="opacity" '
+               f'values="0;0;1;1" keyTimes="0;{kt(toast_at)};'
+               f'{kt(toast_at + .25)};1" dur="{LOOP}s" '
+               f'repeatCount="indefinite"/>{shipped_toast(w)}</g>')
     out.append("</g>")   # .anim
     out.append(still)
     out.append("</g></svg>")
     write("bitbot-game", out)
 
 
+def shipped_toast(w):
+    toast = "✓ data → deploy · AI app shipped"
+    tw = mono_w(toast, 13) + 36
+    tx, ty = 200, 160
+    return (
+        f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="36" rx="10" '
+        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
+        f'stroke-opacity=".5"/>'
+        f'<text x="{tx + tw / 2:.1f}" y="{ty + 23}" font-family="{MONO}" '
+        f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
+        f'text-anchor="middle">{esc(toast)}</text>')
+
+
 def build_game_still(w):
     """The finished run, shown instead of the animation for visitors who
-    prefer reduced motion: BitBot on the line, release shipped."""
+    prefer reduced motion: every stage done, BitBot on the line."""
     marks = "".join(
         f'<rect x="{x}" y="{GROUND + 12}" width="20" height="2" rx="1" '
         f'fill="{BORDER}"/>' for x in range(0, w, 48))
-    hud = "passing tests 4/4"
-    toast = "✓ all tests passing · v1.0 shipped"
-    tw = mono_w(toast, 13) + 36
-    tx, ty = (w - tw) / 2, 112
+    bx, by, bw, bh, box = terminal_box(w)
+    _, _, _, cmd, result = STAGES[-1]
     return (
         f'<g class="still">{marks}'
-        f'<text x="22" y="64" font-family="{MONO}" font-size="11" '
-        f'fill="{MUTED}">release <tspan fill="{TEXT}">v1.0</tspan></text>'
-        f'<text x="{w - 22 - mono_w(hud, 11):.1f}" y="64" '
-        f'font-family="{MONO}" font-size="11" fill="{EMERALD}">{hud}</text>'
+        + "".join(lifecycle_bar(w, [None] * len(STAGES))) + box +
+        f'<text x="{bx + 12}" y="{by + 32}" font-family="{MONO}" '
+        f'font-size="10.5" fill="{TEXT}" xml:space="preserve">'
+        f'<tspan fill="{EMERALD}">$ </tspan>{esc(cmd)}</text>'
+        f'<text x="{bx + 12}" y="{by + 47}" font-family="{MONO}" '
+        f'font-size="10.5" fill="{EMERALD_LIGHT}">✓ {esc(result)}</text>'
         f'<ellipse cx="{BOT_CX}" cy="{GROUND + 3}" rx="30" ry="4" '
         f'fill="#000" opacity=".6"/>'
         f'<image x="{BOT_X}" y="{GROUND - BOT_H + 4}" width="{BOT_W}" '
         f'height="{BOT_H}" href="{sprite("bitbot-96.png")}"/>'
-        f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="36" rx="10" '
-        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
-        f'stroke-opacity=".5"/>'
-        f'<text x="{w / 2}" y="{ty + 23}" font-family="{MONO}" '
-        f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
-        f'text-anchor="middle">{esc(toast)}</text></g>')
+        + shipped_toast(w) + '</g>')
 
 
 # ------------------------------------------------------------------ cards ---

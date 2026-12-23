@@ -14,7 +14,7 @@
   <a href="mailto:himanshu231204@gmail.com"><img src="https://img.shields.io/badge/email-121215?style=flat-square&logo=gmail&logoColor=10b981" alt="Email" /></a>
 </p>
 
-<img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-it: the little emerald robot runs along a terminal, jumps over bugs labelled bug, 429, flaky test and null, collects a passing test above each one, and ends on 'all tests passing, v1.0 shipped'." />
+<img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-an-AI-app: it runs through the AI engineering lifecycle (data, spec, code, test, eval, deploy), jumping dirty data, a vague spec, a merge conflict, a flaky test, a hallucination and a 429. Each stage lights up as it clears and a terminal shows the stage's command, ending on: data to deploy, AI app shipped." />
 
 <img src="assets/focus.svg" width="100%" alt="Building now: retrieval systems (RAG pipelines and embeddings), agentic infrastructure (LangGraph and MCP servers), developer tooling (local-first CLIs and proxies)." />
 
