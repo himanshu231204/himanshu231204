@@ -1,5 +1,5 @@
 <a href="https://bityodha.in">
-  <img src="assets/hero.svg" width="100%" alt="Build. Learn. Ship. Repeat. Himanshu Kumar: Applied AI Engineer at Britcore.ai and founder of OpenAgentHQ, building AI agents, retrieval systems and local-first developer tools. BitBot, his robot mascot, waves hello." />
+  <img src="assets/hero.svg" width="100%" alt="Himanshu Kumar: AI engineer building agents, RAG and dev tools. Britcore.ai, OpenAgentHQ, bityodha.in. Beside it, BitBot runs through 16 tricks: wave, blink, jump, heart eyes, spin, sparkles, dance, wink, nap, love, coffee, squish, star eyes, thinking, coding and confetti." />
 </a>
 
 <p align="center">
