@@ -157,118 +157,257 @@ ANTENNA = (144, 19)                               # antenna ball centre
 
 
 def build_hero():
-    w, h = WIDTH, 318
-    left_w = 512
+    """Minimal intro on the left; BitBot doing 16 tricks on the right."""
+    w, h = WIDTH, 300
+    left_w = 470
     out = [
         svg_open(w, h),
         STYLE,
         f'<defs>{dot_grid()}'
-        f'<linearGradient id="tag" x1="0" y1="0" x2="1" y2="0">'
-        f'<stop offset="0" stop-color="{CYAN}"/>'
-        f'<stop offset=".5" stop-color="{EMERALD}"/>'
-        f'<stop offset="1" stop-color="{VIOLET}"/></linearGradient>'
         f'<radialGradient id="halo"><stop offset="0" stop-color="{EMERALD}" '
-        f'stop-opacity=".28"/><stop offset="1" stop-color="{EMERALD}" '
+        f'stop-opacity=".22"/><stop offset="1" stop-color="{EMERALD}" '
         f'stop-opacity="0"/></radialGradient></defs>',
         f'<rect width="{w}" height="{h}" rx="16" fill="{CANVAS}"/>',
-        f'<rect width="{w}" height="{h}" rx="16" fill="url(#dots)"/>',
-        # identity card
         f'<rect x="12.5" y="12.5" width="{left_w}" height="{h - 25}" '
         f'rx="14" fill="{SURFACE}" stroke="{BORDER}"/>',
     ]
-    chip = "Applied AI Engineer · AI Agents, RAG & LLM Infra · Open Source"
-    cw = mono_w(chip, 10.5) + 22
-    out.append(
-        f'<rect x="36" y="36" width="{cw:.1f}" height="24" rx="6" '
-        f'fill="{TERMINAL}" stroke="{BORDER}"/>'
-        f'<text x="47" y="52" font-family="{MONO}" font-size="10.5" '
-        f'fill="{TEXT_2}">{esc(chip)}</text>'
-    )
+    # minimal intro: a path, a name, one line, three links
     out += [
-        f'<text x="36" y="110" font-size="34" font-weight="700" '
-        f'letter-spacing="-.02em" fill="{TEXT}">Build. Learn. Ship. Repeat.'
+        f'<text x="44" y="70" font-family="{MONO}" font-size="12" '
+        f'fill="{MUTED}">~/himanshu<tspan fill="{EMERALD}"> $</tspan></text>',
+        f'<text x="44" y="128" font-size="40" font-weight="700" '
+        f'letter-spacing="-.03em" fill="{TEXT}">Himanshu Kumar</text>',
+        f'<rect class="blink" x="{44 + 40 * .57 * 14 + 6:.0f}" y="98" '
+        f'width="4" height="34" rx="1" fill="{EMERALD}"/>',
+        f'<text x="44" y="164" font-size="16" fill="{TEXT_2}">AI engineer '
+        f'building agents, RAG and dev tools.</text>',
+        f'<line x1="44" y1="200" x2="92" y2="200" stroke="{EMERALD}" '
+        f'stroke-width="2" stroke-linecap="round"/>',
+        f'<text x="44" y="236" font-family="{MONO}" font-size="11.5" '
+        f'fill="{MUTED}" xml:space="preserve"><tspan fill="{TEXT_2}">'
+        f'Britcore.ai</tspan>  ·  <tspan fill="{TEXT_2}">OpenAgentHQ'
+        f'</tspan>  ·  <tspan fill="{EMERALD_LIGHT}">bityodha.in ↗</tspan>'
         f'</text>',
-        f'<text x="36" y="145" font-size="21" font-weight="700" '
-        f'letter-spacing="-.01em" fill="url(#tag)">AI agents, retrieval '
-        f'systems &amp;</text>',
-        f'<text x="36" y="172" font-size="21" font-weight="700" '
-        f'letter-spacing="-.01em" fill="url(#tag)">local-first developer '
-        f'tools.</text>',
     ]
-    prose = [
-        [("Hey, I'm ", TEXT_2), ("Himanshu Kumar", TEXT),
-         (", AI Engineer at Britcore.ai", TEXT_2)],
-        [("and founder of OpenAgentHQ. I build retrieval systems,", TEXT_2)],
-        [("MCP servers, model routers and terminal-native dev tools.", TEXT_2)],
-    ]
-    y = 206
-    BOLD = ' font-weight="600"'
-    for line in prose:
-        spans = "".join(
-            f'<tspan fill="{c}"{BOLD if c == TEXT else ""}>{esc(t)}</tspan>'
-            for t, c in line)
-        out.append(f'<text x="36" y="{y}" font-size="14">{spans}</text>')
-        y += 22
-    # status line, like the site's mono footer row
-    out.append(
-        f'<text x="36" y="{h - 36}" font-family="{MONO}" font-size="11.5" '
-        f'fill="{MUTED}" xml:space="preserve"><tspan class="pulse" '
-        f'fill="{EMERALD}">●</tspan><tspan fill="{TEXT_2}"> open to '
-        f'collaborate</tspan>   ⌥ @himanshu231204   ↗ bityodha.in</text>'
-    )
 
-    # BitBot panel
+    # BitBot stage
     px, pw = 12 + left_w + 12, w - (12 + left_w + 12) - 12
-    out.append(
-        f'<rect x="{px + .5}" y="12.5" width="{pw}" height="{h - 25}" '
-        f'rx="14" fill="{TERMINAL}" stroke="{BORDER}"/>'
-    )
+    out.append(f'<rect x="{px + .5}" y="12.5" width="{pw}" height="{h - 25}" '
+               f'rx="14" fill="{TERMINAL}" stroke="{BORDER}"/>'
+               f'<rect x="{px + .5}" y="12.5" width="{pw}" height="{h - 25}" '
+               f'rx="14" fill="url(#dots)"/>')
     sw, sh = round(257 * HERO_SCALE), 180
-    sx = px + (pw - sw) / 2
-    sy = 70
+    sx, sy = px + (pw - sw) / 2, 52
     cx = px + pw / 2
-    out.append(f'<ellipse cx="{cx}" cy="{sy + 95}" rx="120" ry="110" '
+    out.append(f'<ellipse cx="{cx}" cy="{sy + 95}" rx="110" ry="100" '
                f'fill="url(#halo)"/>')
-    out.append(f'<ellipse cx="{cx}" cy="{sy + sh + 14}" rx="46" ry="6" '
-               f'fill="#000" opacity=".55"/>')
-    eyes = "".join(
-        f'<rect x="{ex * HERO_SCALE - 1:.1f}" y="{ey * HERO_SCALE - 1:.1f}" '
-        f'width="{ew * HERO_SCALE + 2:.1f}" height="{eh * HERO_SCALE + 2:.1f}" '
-        f'rx="3" fill="#0f1914"/>'
-        f'<rect x="{ex * HERO_SCALE:.1f}" '
-        f'y="{(ey + eh / 2) * HERO_SCALE - 1:.1f}" '
-        f'width="{ew * HERO_SCALE:.1f}" height="2.2" rx="1.1" '
-        f'fill="{EMERALD_LIGHT}"/>'
-        for ex, ey, ew, eh in EYES)
-    ax, ay = ANTENNA[0] * HERO_SCALE, ANTENNA[1] * HERO_SCALE
-    out.append(
-        f'<g transform="translate({sx:.1f} {sy})"><g class="bob">'
-        f'<image width="{sw}" height="{sh}" href="{sprite("bitbot-180.png")}"/>'
-        f'<circle class="glow" cx="{ax:.1f}" cy="{ay:.1f}" r="11" '
-        f'fill="{EMERALD_LIGHT}" opacity=".35" filter="blur(4px)"/>'
-        f'<g class="eyes" opacity="0">{eyes}</g></g></g>'
-    )
-    # speech bubble
-    bubble = "hi! I'm BitBot."
-    bw = mono_w(bubble, 12) + 24
-    bx, by = px + 16, 30
-    out.append(
-        f'<rect x="{bx}" y="{by}" width="{bw:.1f}" height="28" rx="8" '
-        f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>'
-        f'<path d="M{bx + 26} {by + 27.5}l6 8 6-8" fill="{ELEVATED}" '
-        f'stroke="{BORDER_ACTIVE}"/>'
-        f'<rect x="{bx + 25}" y="{by + 25}" width="14" height="3" '
-        f'fill="{ELEVATED}"/>'
-        f'<text x="{bx + 12}" y="{by + 18.5}" font-family="{MONO}" '
-        f'font-size="12" fill="{TEXT}">{esc(bubble)}</text>'
-    )
-    out.append(
-        f'<text x="{cx}" y="{h - 36}" font-family="{MONO}" font-size="11" '
-        f'fill="{MUTED}" text-anchor="middle">scroll down, I\'m shipping a '
-        f'release ↓</text>'
-    )
+    out.append(f'<ellipse class="t-shadow" cx="{cx}" cy="{sy + sh + 10}" '
+               f'rx="42" ry="5" fill="#000" opacity=".55"/>')
+    out.append(tricks_markup(sx, sy, sw, sh))
     out.append("</svg>")
     write("hero", out)
+
+
+# ---------------------------------------------------------------- tricks ---
+# Sixteen short tricks, one after another, 2.5s each in a 40s loop.
+TRICKS = ["wave", "blink", "jump", "heart eyes", "spin", "sparkles", "dance",
+          "wink", "nap", "love", "coffee", "squish", "star eyes", "thinking",
+          "coding", "confetti"]
+TRICK_S = 2.5
+LOOP_S = TRICK_S * len(TRICKS)
+PINK = "#f472b6"
+FACE = "#0f1914"
+
+
+def _kf(name, i, steps, rest):
+    """Keyframes active only inside trick i's window; `rest` elsewhere."""
+    n = len(TRICKS)
+    a, b = i / n * 100, (i + 1) / n * 100
+    span = b - a
+    frames = [f"0%,{a:.3f}%{{{rest}}}"]
+    for f, css in steps:
+        frames.append(f"{a + f * span:.3f}%{{{css}}}")
+    frames.append(f"{b:.3f}%,100%{{{rest}}}")
+    return f"@keyframes {name}{{{''.join(frames)}}}"
+
+
+def _show(i, name):
+    return _kf(name, i, [(.04, "opacity:1"), (.94, "opacity:1")], "opacity:0")
+
+
+def tricks_markup(sx, sy, sw, sh):
+    s = HERO_SCALE
+    eyes = [(ex * s + ew * s / 2, ey * s + eh * s / 2, ew * s, eh * s)
+            for ex, ey, ew, eh in EYES]
+    ax, ay = ANTENNA[0] * s, ANTENNA[1] * s
+    idx = {t: k for k, t in enumerate(TRICKS)}
+    css = [f".tk{{animation-duration:{LOOP_S}s;animation-iteration-count:"
+           f"infinite;animation-timing-function:ease-in-out}}"
+           ".tf{transform-box:fill-box;transform-origin:50% 100%}"
+           ".ov{opacity:0}"]
+
+    def move(name, steps):
+        css.append(_kf(f"m-{idx[name]}", idx[name], steps, "transform:none"))
+        return f"m-{idx[name]}"
+
+    moves = [
+        move("wave", [(.15, "transform:rotate(-8deg)"),
+                      (.35, "transform:rotate(8deg)"),
+                      (.55, "transform:rotate(-8deg)"),
+                      (.75, "transform:rotate(6deg)"), (.9, "transform:none")]),
+        move("jump", [(.2, "transform:translateY(0) scale(1.06,.92)"),
+                      (.45, "transform:translateY(-34px)"),
+                      (.7, "transform:translateY(0) scale(1.08,.9)"),
+                      (.85, "transform:none")]),
+        move("spin", [(.25, "transform:scaleX(-1)"), (.5, "transform:none"),
+                      (.75, "transform:scaleX(-1)"), (.95, "transform:none")]),
+        move("dance", [(.12, "transform:rotate(-10deg) translateX(-6px)"),
+                       (.3, "transform:rotate(10deg) translateX(6px)"),
+                       (.48, "transform:rotate(-10deg) translateX(-6px)"),
+                       (.66, "transform:rotate(10deg) translateX(6px)"),
+                       (.85, "transform:none")]),
+        move("squish", [(.15, "transform:scale(1.14,.82)"),
+                        (.35, "transform:scale(.9,1.12)"),
+                        (.55, "transform:scale(1.08,.9)"),
+                        (.75, "transform:scale(.97,1.04)"),
+                        (.9, "transform:none")]),
+    ]
+    shadow_i = idx["jump"]
+    css.append(_kf("sh", shadow_i, [(.45, "transform:scale(.6);opacity:.25"),
+                                    (.85, "transform:none")], "transform:none"))
+    css.append(".t-shadow{animation:sh %ss infinite;transform-box:fill-box;"
+               "transform-origin:center}" % LOOP_S)
+    for name in moves:
+        css.append(f".{name}{{animation-name:{name}}}")
+
+    def ov(name, body, extra=""):
+        k = idx[name]
+        css.append(_show(k, f"s-{k}"))
+        return (f'<g class="tk ov" style="animation-name:s-{k}"{extra}>'
+                f'{body}</g>')
+
+    def lid(x, y, w, h, closed_curve=True):
+        r = (f'<rect x="{x - w / 2 - 1:.1f}" y="{y - h / 2 - 1:.1f}" '
+             f'width="{w + 2:.1f}" height="{h + 2:.1f}" rx="2" fill="{FACE}"/>')
+        if closed_curve:
+            r += (f'<path d="M{x - w / 2:.1f} {y:.1f} q{w / 2:.1f} 4 {w:.1f} 0" '
+                  f'fill="none" stroke="{EMERALD_LIGHT}" stroke-width="2" '
+                  f'stroke-linecap="round"/>')
+        return r
+
+    def heart(x, y, r, color=PINK):
+        return (f'<path d="M{x:.1f} {y + r:.1f} l-{r:.1f} -{r:.1f} '
+                f'a{r / 2:.1f} {r / 2:.1f} 0 0 1 {r:.1f} -{r * .9:.1f} '
+                f'a{r / 2:.1f} {r / 2:.1f} 0 0 1 {r:.1f} {r * .9:.1f} z" '
+                f'fill="{color}"/>')
+
+    def star(x, y, r, color=AMBER):
+        pts = []
+        import math
+        for k in range(10):
+            rr = r if k % 2 == 0 else r * .45
+            ang = math.pi / 2 + k * math.pi / 5
+            pts.append(f"{x + rr * math.cos(ang):.1f},{y - rr * math.sin(ang):.1f}")
+        return f'<polygon points="{" ".join(pts)}" fill="{color}"/>'
+
+    def bubble(x, y, w, text, color=TEXT):
+        return (f'<rect x="{x}" y="{y}" width="{w}" height="26" rx="8" '
+                f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>'
+                f'<text x="{x + w / 2}" y="{y + 17.5}" font-family="{MONO}" '
+                f'font-size="12" fill="{color}" text-anchor="middle">'
+                f'{esc(text)}</text>')
+
+    # overlays drawn in the sprite's own coordinates (they move with BitBot)
+    on_face = [
+        ov("blink", "".join(lid(x, y, w, h) for x, y, w, h in eyes)),
+        ov("heart eyes", "".join(lid(x, y, w, h, False) + heart(x, y - 2, 7)
+                                 for x, y, w, h in eyes)),
+        ov("wink", lid(*eyes[0])),
+        ov("nap", "".join(lid(x, y, w, h) for x, y, w, h in eyes)),
+        ov("star eyes", "".join(lid(x, y, w, h, False) + star(x, y, 8)
+                                for x, y, w, h in eyes)),
+        ov("sparkles", f'<circle cx="{ax:.1f}" cy="{ay:.1f}" r="12" '
+                       f'fill="none" stroke="{AMBER}" stroke-width="2"/>'),
+    ]
+    # overlays around BitBot, in the stage's coordinates
+    css.append("@keyframes rise{0%{transform:translateY(0);opacity:0}"
+               "20%{opacity:1}100%{transform:translateY(-40px);opacity:0}}"
+               ".rise{animation:rise 1.2s ease-out infinite}"
+               "@keyframes tw{0%,100%{transform:scale(.3)}50%{transform:scale(1)}}"
+               ".tw{animation:tw .8s ease-in-out infinite;transform-box:"
+               "fill-box;transform-origin:center}"
+               "@keyframes fall{0%{transform:translateY(-20px) rotate(0)}"
+               "100%{transform:translateY(150px) rotate(300deg)}}"
+               ".fall{animation:fall 1.6s linear infinite;transform-box:"
+               "fill-box;transform-origin:center}")
+    right = sx + sw + 8
+    sparkle = "".join(
+        f'<g class="tw" style="animation-delay:{d}s">{star(x, y, 7, c)}</g>'
+        for x, y, c, d in ((sx - 18, sy + 40, AMBER, 0), (right, sy + 20, CYAN, .2),
+                           (right + 6, sy + 110, EMERALD_LIGHT, .4),
+                           (sx - 10, sy + 130, VIOLET, .6)))
+    zzz = "".join(
+        f'<text class="rise" style="animation-delay:{d}s" x="{right - 6 + k * 10}" '
+        f'y="{sy + 40}" font-family="{MONO}" font-size="{13 + k * 3}" '
+        f'font-weight="700" fill="{VIOLET}">z</text>'
+        for k, d in enumerate((0, .4, .8)))
+    love = "".join(
+        f'<g class="rise" style="animation-delay:{d}s">{heart(x, sy + 60, 8)}</g>'
+        for x, d in ((sx - 14, 0), (right + 4, .4), (sx + sw / 2, .8)))
+    cup_x, cup_y = right - 4, sy + 112
+    coffee = (f'<rect x="{cup_x}" y="{cup_y}" width="24" height="22" rx="4" '
+              f'fill="{AMBER}"/><path d="M{cup_x + 24} {cup_y + 5} h5 a5 5 0 0 1 '
+              f'0 10 h-5" fill="none" stroke="{AMBER}" stroke-width="3"/>'
+              + "".join(f'<path class="rise" style="animation-delay:{d}s" '
+                        f'd="M{cup_x + 6 + k * 6} {cup_y - 4} q4 -6 0 -12" '
+                        f'fill="none" stroke="{TEXT_2}" stroke-width="2" '
+                        f'stroke-linecap="round"/>'
+                        for k, d in enumerate((0, .3, .6))))
+    dots = "".join(f'<circle class="pulse" style="animation-delay:{k * .25}s" '
+                   f'cx="{right + 14 + k * 10}" cy="{sy + 8}" r="3" fill="{TEXT}"/>'
+                   for k in range(3))
+    think = (f'<rect x="{right}" y="{sy - 5}" width="44" height="26" rx="13" '
+             f'fill="{ELEVATED}" stroke="{BORDER_ACTIVE}"/>' + dots +
+             f'<circle cx="{right - 4}" cy="{sy + 28}" r="4" fill="{ELEVATED}" '
+             f'stroke="{BORDER_ACTIVE}"/>')
+    colors = [EMERALD, CYAN, VIOLET, AMBER, PINK]
+    confetti = "".join(
+        f'<rect class="fall" style="animation-delay:{(k % 5) * .25:.2f}s" '
+        f'x="{sx - 30 + k * 17}" y="{sy - 20}" width="6" height="10" rx="1.5" '
+        f'fill="{colors[k % 5]}"/>' for k in range(12))
+    around = [
+        ov("wave", bubble(right - 10, sy - 8, 44, "hi!")),
+        ov("sparkles", sparkle),
+        ov("nap", zzz),
+        ov("love", love),
+        ov("coffee", coffee),
+        ov("thinking", think),
+        ov("coding", bubble(right - 10, sy - 8, 60, "</>", EMERALD_LIGHT)),
+        ov("confetti", confetti),
+    ]
+    # caption: which trick is playing
+    def label_x(t):
+        return sx + sw / 2 - mono_w(f"{1:02d}/16  {t}", 11) / 2
+
+    labels = "".join(
+        f'<text class="tk ov" style="animation-name:c-{k}" '
+        f'x="{label_x(t):.1f}" y="{sy + sh + 34}" font-family="{MONO}" '
+        f'font-size="11" fill="{MUTED}" xml:space="preserve">'
+        f'<tspan fill="{EMERALD}">{k + 1:02d}/16</tspan>  {esc(t)}</text>'
+        for k, t in enumerate(TRICKS))
+    css += [_show(k, f"c-{k}") for k in range(len(TRICKS))]
+    still_label = (f'<text class="still" x="{sx + sw / 2}" y="{sy + sh + 34}" '
+                   f'font-family="{MONO}" font-size="11" fill="{MUTED}" '
+                   f'text-anchor="middle">hi, I\'m BitBot</text>')
+
+    bot = (f'<image width="{sw}" height="{sh}" href="{sprite("bitbot-180.png")}"/>'
+           f'<circle class="glow" cx="{ax:.1f}" cy="{ay:.1f}" r="11" '
+           f'fill="{EMERALD_LIGHT}" opacity=".35"/>' + "".join(on_face))
+    for name in reversed(moves):
+        bot = f'<g class="tk tf {name}">{bot}</g>'
+    return (f'<style>{"".join(css)}</style>'
+            f'<g transform="translate({sx:.1f} {sy})"><g class="bob">{bot}</g></g>'
+            + "".join(around) + labels + still_label)
 
 
 # ------------------------------------------------------------------ focus ---
