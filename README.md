@@ -23,23 +23,6 @@
 
 <img src="assets/focus.svg" width="100%" alt="Building now: retrieval systems (RAG pipelines and embeddings), agentic infrastructure (LangGraph and MCP servers), developer tooling (local-first CLIs and proxies)." />
 
-### `// play tic-tac-toe with BitBot`
-
-<table><tr>
-<td>
-
-<a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C0&body=Press+Create+to+play+square+1.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-0.svg" width="96" alt="square 1" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C1&body=Press+Create+to+play+square+2.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-1.svg" width="96" alt="square 2" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C2&body=Press+Create+to+play+square+3.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-2.svg" width="96" alt="square 3" /></a><br/><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C3&body=Press+Create+to+play+square+4.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-3.svg" width="96" alt="square 4" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C4&body=Press+Create+to+play+square+5.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-4.svg" width="96" alt="square 5" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C5&body=Press+Create+to+play+square+6.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-5.svg" width="96" alt="square 6" /></a><br/><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C6&body=Press+Create+to+play+square+7.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-6.svg" width="96" alt="square 7" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C7&body=Press+Create+to+play+square+8.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-7.svg" width="96" alt="square 8" /></a><a href="https://github.com/himanshu231204/himanshu231204/issues/new?title=ttt%7Cmove%7C8&body=Press+Create+to+play+square+9.+BitBot+answers+in+about+a+minute."><img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-8.svg" width="96" alt="square 9" /></a>
-
-</td>
-<td>
-
-<img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/ttt-status.svg" width="420" alt="The current game against BitBot: whose move it is, the last moves and the all-time score of humans, BitBot and draws." />
-
-</td>
-</tr></table>
-
-<sub>Tap an empty square, then press <b>Create</b> on the issue that opens. BitBot plays back and the board updates in a few minutes.</sub>
-
 ### `// projects`
 
 <p>
@@ -133,6 +116,5 @@ I build AI agents, retrieval systems and local-first developer tools. Site: [bit
 
 <!--
   You read the source. BitBot respects that.
-  Secret command: tap square 5 first. It is the strongest opening,
-  and BitBot knows it. Say hi on bityodha.in.
+  Say hi on bityodha.in.
 -->
