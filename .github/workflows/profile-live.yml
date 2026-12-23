@@ -1,0 +1,60 @@
+name: Live profile cards
+
+# Redraws everything the profile reads from the output branch: the
+# contribution scan, BitBot's mood and day or night scene, the last-shipped
+# terminal, the newest DEV article and Short, and the tic-tac-toe board.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  pull_request:
+    paths:
+      - .github/scripts/**
+      - .github/workflows/profile-live.yml
+
+# tictactoe.yml writes to the same branch, so the two never run at once
+concurrency:
+  group: profile-output
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the output branch
+        run: |
+          git fetch --depth 1 origin output
+          git worktree add -B output out FETCH_HEAD
+
+      - name: Draw the cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 .github/scripts/build_contributions.py \
+            --user "${{ github.repository_owner }}" \
+            --out out/contributions.svg
+          python3 .github/scripts/build_live.py --out out
+          python3 .github/scripts/tictactoe.py draw \
+            --state out/ttt.json --out out
+
+      - name: Publish to the output branch
+        working-directory: out
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "chore: refresh live profile cards"
+          git push origin output
