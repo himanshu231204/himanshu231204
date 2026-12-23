@@ -172,7 +172,7 @@ def build(weeks, total, updated):
             f'{"" if lvl else f" stroke={chr(34)}{BORDER}{chr(34)}"}/>'
             for d, _, lvl in week)
         out.append(
-            f'<g opacity="1"><animate attributeName="opacity" '
+            f'<g class="lit" opacity="1"><animate attributeName="opacity" '
             f'values=".22;.22;1;1" keyTimes="0;{kt(t - .05)};{kt(t + .25)};1" '
             f'dur="{LOOP}s" repeatCount="indefinite"/>{cells}</g>')
 
@@ -182,8 +182,11 @@ def build(weeks, total, updated):
     beam_h = GRID_Y + 7 * STEP - beam_top
     end_x = start_x + span
     out.append(
-        f'<g><animateTransform attributeName="transform" type="translate" '
-        f'values="{start_x} 0;{end_x} 0;{end_x} 0" '
+        f'<image class="still" x="{end_x - BOT_W / 2}" y="{bot_y}" '
+        f'width="{BOT_W}" height="{BOT_H}" href="{sprite("bitbot-60.png")}"/>')
+    out.append(
+        f'<g class="anim"><animateTransform attributeName="transform" '
+        f'type="translate" values="{start_x} 0;{end_x} 0;{end_x} 0" '
         f'keyTimes="0;{kt(SWEEP)};1" dur="{LOOP}s" repeatCount="indefinite"/>'
         f'<g><animate attributeName="opacity" values="1;1;0;0" '
         f'keyTimes="0;{kt(SWEEP - .2)};{kt(SWEEP + .3)};1" dur="{LOOP}s" '
@@ -202,7 +205,8 @@ def build(weeks, total, updated):
     bw = mono_w(msg, 11) + 20
     bx, by = end_x - BOT_W / 2 - 10 - bw, bot_y + 14
     out.append(
-        f'<g opacity="0"><animate attributeName="opacity" values="0;0;1;1" '
+        f'<g class="lit" opacity="0"><animate attributeName="opacity" '
+        f'values="0;0;1;1" '
         f'keyTimes="0;{kt(SWEEP)};{kt(SWEEP + .3)};1" dur="{LOOP}s" '
         f'repeatCount="indefinite"/>'
         f'<rect x="{bx:.1f}" y="{by}" width="{bw:.1f}" height="24" rx="7" '

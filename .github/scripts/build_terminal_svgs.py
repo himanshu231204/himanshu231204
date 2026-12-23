@@ -139,7 +139,12 @@ STYLE = ("<style>"
          "@keyframes g{0%,100%{opacity:.35}50%{opacity:.95}}"
          ".eyes{animation:e 4.6s steps(1) infinite}"
          "@keyframes e{0%{opacity:0}92%{opacity:1}96%{opacity:0}}"
-         "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+         ".still{display:none}"
+         # CSS can't pause SMIL, so reduced motion swaps the moving scene
+         # (.anim) for a still one (.still) and pins SMIL-faded parts (.lit)
+         "@media (prefers-reduced-motion:reduce){*{animation:none!important}"
+         ".anim{display:none!important}.still{display:inline!important}"
+         ".lit{opacity:1!important}}"
          "</style>")
 
 
@@ -361,6 +366,8 @@ def build_game():
     # ground and scrolling lane markers
     out.append(f'<line x1="0" y1="{GROUND + .5}" x2="{w}" '
                f'y2="{GROUND + .5}" stroke="{BORDER_ACTIVE}"/>')
+    still = build_game_still(w)
+    out.append('<g class="anim">')
     dash_period = 48
     marks = "".join(
         f'<rect x="{x}" y="{GROUND + 12}" width="20" height="2" rx="1" '
@@ -482,8 +489,38 @@ def build_game():
         f'<text x="{w / 2}" y="{ty + 23}" font-family="{MONO}" '
         f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
         f'text-anchor="middle">{esc(toast)}</text></g>')
+    out.append("</g>")   # .anim
+    out.append(still)
     out.append("</g></svg>")
     write("bitbot-game", out)
+
+
+def build_game_still(w):
+    """The finished run, shown instead of the animation for visitors who
+    prefer reduced motion: BitBot on the line, release shipped."""
+    marks = "".join(
+        f'<rect x="{x}" y="{GROUND + 12}" width="20" height="2" rx="1" '
+        f'fill="{BORDER}"/>' for x in range(0, w, 48))
+    hud = "passing tests 4/4"
+    toast = "✓ all tests passing · v1.0 shipped"
+    tw = mono_w(toast, 13) + 36
+    tx, ty = (w - tw) / 2, 112
+    return (
+        f'<g class="still">{marks}'
+        f'<text x="22" y="64" font-family="{MONO}" font-size="11" '
+        f'fill="{MUTED}">release <tspan fill="{TEXT}">v1.0</tspan></text>'
+        f'<text x="{w - 22 - mono_w(hud, 11):.1f}" y="64" '
+        f'font-family="{MONO}" font-size="11" fill="{EMERALD}">{hud}</text>'
+        f'<ellipse cx="{BOT_CX}" cy="{GROUND + 3}" rx="30" ry="4" '
+        f'fill="#000" opacity=".6"/>'
+        f'<image x="{BOT_X}" y="{GROUND - BOT_H + 4}" width="{BOT_W}" '
+        f'height="{BOT_H}" href="{sprite("bitbot-96.png")}"/>'
+        f'<rect x="{tx:.1f}" y="{ty}" width="{tw:.1f}" height="36" rx="10" '
+        f'fill="{EMERALD}" fill-opacity=".12" stroke="{EMERALD}" '
+        f'stroke-opacity=".5"/>'
+        f'<text x="{w / 2}" y="{ty + 23}" font-family="{MONO}" '
+        f'font-size="13" font-weight="600" fill="{EMERALD_LIGHT}" '
+        f'text-anchor="middle">{esc(toast)}</text></g>')
 
 
 # ------------------------------------------------------------------ cards ---
