@@ -7,6 +7,12 @@ on:
   push:
     branches:
       - main
+  # rebuild when the card itself changes, so a PR can preview it
+  pull_request:
+    paths:
+      - .github/scripts/build_contributions.py
+      - .github/scripts/build_terminal_svgs.py
+      - .github/workflows/contributions.yml
 
 jobs:
   build:
