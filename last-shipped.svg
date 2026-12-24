@@ -5,8 +5,8 @@
 <line x1="1" y1="36.5" x2="839" y2="36.5" stroke="#27272a"/>
 <text x="20" y="23" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" fill="#a1a1aa" xml:space="preserve"><tspan fill="#10b981">❯ </tspan>git log -1 — bitbot</text>
 <text x="22" y="64" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#10b981">$ </tspan><tspan fill="#f4f4f5">git log -1 --oneline</tspan></text>
-<style>.cover{transform:translateX(514px);animation:type 9s steps(67) infinite}@keyframes type{0%{transform:translateX(0)}35%,100%{transform:translateX(514px)}}@media (prefers-reduced-motion:reduce){.cover{animation:none}}</style>
-<text x="22" y="88" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#f59e0b">aceb399</tspan><tspan fill="#f4f4f5"> docs(examples): show how to view the legal benchmark scores</tspan></text>
-<rect class="cover" x="20" y="74" width="516" height="20" fill="#0c0c0f"/>
-<text x="22" y="112" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" fill="#71717a">→ OpenAgentHQ/openagent-eval · 17 h ago</text>
+<style>.cover{transform:translateX(312px);animation:type 9s steps(40) infinite}@keyframes type{0%{transform:translateX(0)}35%,100%{transform:translateX(312px)}}@media (prefers-reduced-motion:reduce){.cover{animation:none}}</style>
+<text x="22" y="88" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#f59e0b">9a81172</tspan><tspan fill="#f4f4f5"> docs: add llms.txt for AI agents</tspan></text>
+<rect class="cover" x="20" y="74" width="314" height="20" fill="#0c0c0f"/>
+<text x="22" y="112" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" fill="#71717a">→ OpenAgentHQ/openagent-eval · 1 d ago</text>
 </svg>
