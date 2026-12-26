@@ -17,6 +17,11 @@
   <a href="https://bityodha.in"><img src="assets/key-bityodha.svg" width="39%" alt="bityodha.in" /></a>
 </p>
 
+<p align="center">
+  <a href="https://discord.gg/M62QZ7YwPV"><img src="https://img.shields.io/badge/Join_Bityodha_Developers-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Bityodha Developers on Discord" /></a>
+</p>
+<p align="center">A free developer community for engineering fundamentals, AI-native development, peer learning and open-source collaboration.</p>
+
 <img src="https://raw.githubusercontent.com/himanshu231204/himanshu231204/output/bitbot-now.svg" width="100%" alt="BitBot's live status: its mood follows the last week of contributions, and it works by day and sleeps at night, India time. Updated every hour." />
 
 <img src="assets/bitbot-game.svg" width="100%" alt="BitBot plays ship-an-AI-app: it runs through the AI engineering lifecycle (data, spec, code, test, eval, deploy), jumping dirty data, a vague spec, a merge conflict, a flaky test, a hallucination and a 429. Each stage lights up as it clears and a terminal shows the stage's command, ending on: data to deploy, AI app shipped." />
