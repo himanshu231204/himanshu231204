@@ -5,5 +5,8 @@
 <line x1="1" y1="36.5" x2="839" y2="36.5" stroke="#27272a"/>
 <text x="20" y="23" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" fill="#a1a1aa" xml:space="preserve"><tspan fill="#10b981">❯ </tspan>git log -1 — bitbot</text>
 <text x="22" y="64" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#10b981">$ </tspan><tspan fill="#f4f4f5">git log -1 --oneline</tspan></text>
-<text x="22" y="88" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" fill="#a1a1aa">no public pushes in the last 90 days</text>
+<style>.cover{transform:translateX(522px);animation:type 9s steps(68) infinite}@keyframes type{0%{transform:translateX(0)}35%,100%{transform:translateX(522px)}}@media (prefers-reduced-motion:reduce){.cover{animation:none}}</style>
+<text x="22" y="88" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12.5" xml:space="preserve"><tspan fill="#f59e0b">f22a890</tspan><tspan fill="#f4f4f5"> docs(readme): add what's new in 1.1.0 and the Python version</tspan></text>
+<rect class="cover" x="20" y="74" width="524" height="20" fill="#0c0c0f"/>
+<text x="22" y="112" font-family="'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="11" fill="#71717a">→ OpenAgentHQ/openagent-eval · 1 d ago</text>
 </svg>
