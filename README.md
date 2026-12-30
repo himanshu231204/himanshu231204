@@ -17,6 +17,8 @@
   <a href="https://bityodha.in"><img src="assets/key-bityodha.svg" width="39%" alt="bityodha.in" /></a>
 </p>
 
+<p align="center"><a href="https://topmate.io/himanshu_kumar411"><b>Book a 1:1 session</b></a>: AI kickstart, workflow automation, GitHub and resume review</p>
+
 <p align="center">
   <a href="https://discord.gg/M62QZ7YwPV"><img src="https://img.shields.io/badge/Join_Bityodha_Developers-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join Bityodha Developers on Discord" /></a>
 </p>
